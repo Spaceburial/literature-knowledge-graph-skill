@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.3.8 — the answer directory holds only types the pre-check accepts
+
+Every attempt of this package so far came back `exec=failed`, and none of them were scored. The
+`execLog` of two of them names the reason, and it is a file type:
+
+| attempt | package shipped | execLog (verbatim) |
+|---|---|---|
+| 113476 | `outputs/graph.mmd` | `outputs/graph.mmd 属于不支持的文件类型（unsupported Skill resource: graph.mmd）` |
+| 114113 | `graph.graphml` + `graph.mmd` | the same sentence, naming `outputs/graph.graphml` |
+
+The pair fixes the shape of the rule: the pre-check reads `outputs/` and its mirror `results/`
+(not `skills/…`), and it names **one** type per attempt — a package carrying several refused
+types costs one round trip per type. A `.mmd`/`.graphml` in an answer directory is therefore not
+cosmetic; it stops the run before the sandbox starts, so the reviewer sees nothing.
+
+- `export_graph.py` writes `nodes.csv`, `edges.csv`, `evidence.csv` and `graph_report.md`, full
+  stop. `--mmd` and `--graphml` write the diagram forms on request, into a local work directory.
+- `run_all.py` no longer runs `render_svg` by default; `--diagrams` restores Mermaid, GraphML and
+  SVG together.
+- `examples/demo_perovskite/output/` no longer ships `graph.mmd`, `graph.svg` or `graph.graphml`,
+  so the shipped example has the same file types the runtime produces.
+- Self-test: **33 checks** — adds a package-wide type audit and an audit of a real run's output
+  directory (both accept only `json/csv/md/txt/png` plus the code itself).
+- Regression: **R1–R18 / 102 checks**. R18 pins the default export set, the opt-in flags, and the
+  output line in `SKILL.md`, so `graph.mmd` cannot return without a failing test.
+- `run.sh` resolves `$HERE` with `pwd -W` under MSYS/MinGW. Before this, a Windows git-bash run
+  handed `D:\d\projects\…` to native python and died on the first script.
+
+Recorded because it changes how a score is read: this challenge's `scoring.strategy` is
+`human_review_only` — *"No automated scoring; reviewers grade attempts manually."* The earlier
+"the scoring worker is stalled" reading was wrong. Nothing was stalled; the packages never got
+past the door.
+
 ## 1.3.6 — three input shapes that produced zero paragraphs
 
 Tested nine plausible deliveries of the same two-paper corpus through `prepare_case.py`. Three

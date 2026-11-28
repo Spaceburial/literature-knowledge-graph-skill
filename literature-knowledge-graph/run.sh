@@ -5,6 +5,9 @@
 #   ./run.sh test     (self-test) ./run.sh verify (self-test + regression, the pre-submission gate)
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# On MSYS/MinGW (Windows git-bash) `pwd` answers /d/... and a native python.exe then reads that as
+# D:\d\...; `pwd -W` gives the D:/... form the interpreter understands. No-op on Linux.
+case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) HERE="$(cd "$HERE" && pwd -W)" ;; esac
 stage="${1:-all}"; shift || true
 case "$stage" in
   prepare)  exec python3 "$HERE/scripts/prepare_case.py" "$@" ;;

@@ -2,7 +2,7 @@
 
 - **status: `success`**
 - extraction mode: `agent`; paragraphs kept 141/141; characters 166815
-- stage seconds: prepare 0.211, build 0.05, finalize 0.009
+- stage seconds: prepare 0.102, build 0.034, finalize 0.031
 - validation checks failed: none
 <!-- end run-facts -->
 # Knowledge graph report — case `demo-perovskite-2papers`

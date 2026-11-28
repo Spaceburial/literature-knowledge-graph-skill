@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""regression.py — the seventeen cases a change must not break before a submission.
+"""regression.py — the eighteen cases a change must not break before a submission.
 
 R1 full two-paper case         -> success, 35/34, >=3 queries answered
 R2 one paper, no case.json     -> partial, says which evidence/identity is missing
@@ -40,6 +40,9 @@ R16 wrong field types         -> type/quote/label as a list, mentions as a bare 
 R17 file and dict shapes      -> extensionless P1/P2 and an extra paragraphs.json are read; a
                                 paper-keyed dict keeps two sources and does not double its
                                 paragraphs; lowercase p1/p2 stay paragraph ids
+R18 answer-directory types    -> the default export writes no mmd/graphml/svg, its file types are
+                                all accepted by the submission pre-check, the diagram flags still
+                                work when asked for, and SKILL.md does not advertise them
 
 Run before every submission:
 
@@ -934,9 +937,44 @@ def r17(work):
           [p["source_id"] for p in (b or {}).get("paragraphs", [])])
 
 
+# ---------------------------------------------------------------- R18
+def r18(work):
+    print("[R18] answer-directory file types")
+    bundle = os.path.join(work, "case_bundle.json")
+    sh([os.path.join(SCRIPTS, "prepare_case.py"), "--case-dir", os.path.join(DEMO, "input"),
+        "--out", bundle])
+    ann = os.path.join(DEMO, "annotations.example.json")
+    g = os.path.join(work, "graph.json")
+    q = os.path.join(work, "queries_result.json")
+    sh([os.path.join(SCRIPTS, "build_graph.py"), "--bundle", bundle, "--annotations", ann, "--out", g])
+    sh([os.path.join(SCRIPTS, "query_graph.py"), "--graph", g, "--out", q])
+    out = os.path.join(work, "out")
+    os.makedirs(out, exist_ok=True)
+    sh([os.path.join(SCRIPTS, "export_graph.py"), "--graph", g, "--queries", q, "--outdir", out])
+    names = set(os.listdir(out))
+    check("default export writes no mmd/graphml",
+          not ({"graph.mmd", "graph.graphml"} & names), sorted(names))
+    check("default export still writes the csv/md set",
+          {"nodes.csv", "edges.csv", "evidence.csv", "graph_report.md"} <= names, sorted(names))
+    check("default export's file types are all accepted by the pre-check",
+          {os.path.splitext(n)[1].lower() for n in names} <= {"", ".json", ".csv", ".md", ".txt", ".png", ".pdf"},
+          sorted(names))
+    out2 = os.path.join(work, "out_diagrams")
+    os.makedirs(out2, exist_ok=True)
+    sh([os.path.join(SCRIPTS, "export_graph.py"), "--graph", g, "--queries", q, "--outdir", out2,
+        "--mmd", "--graphml"])
+    names2 = set(os.listdir(out2))
+    check("--mmd/--graphml add the two diagram files (local viewing only)",
+          {"graph.mmd", "graph.graphml"} <= names2, sorted(names2))
+    skill = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read()
+    line = next((l for l in skill.splitlines() if "/app/output/graph." in l), "")
+    check("SKILL.md does not advertise diagram formats in the answer directory",
+          bool(line) and not re.search(r"mmd|graphml|svg", line, re.I), line[:160])
+
+
 CASES = {"R1": r1, "R2": r2, "R3": r3, "R4": r4, "R5": r5, "R6": r6, "R7": r7, "R8": r8,
          "R9": r9, "R10": r10, "R11": r11, "R12": r12, "R13": r13, "R14": r14, "R15": r15,
-         "R16": r16, "R17": r17}
+         "R16": r16, "R17": r17, "R18": r18}
 
 
 def main(argv):

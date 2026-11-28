@@ -220,6 +220,19 @@ def packaging_tests():
     check("every file is readable by another account (mode 644, not 600)", not unreadable, unreadable)
     check("shell entry points are executable", not not_exec, not_exec)
     check("no symlinks in the package", not links, links)
+    # The platform pre-check that gates a submission accepts only types it can render. Measured
+    # from the execLog of rejected attempts: `.mmd`, `.graphml`, `.jsonl`, `.tsv`, `.log`, `.ps1`
+    # are named and refused (113476: mmd; 114113: graphml). `.svg` was never tested, so it stays
+    # out too. The package may therefore ship only the contract's own types plus the code.
+    SHIPPED = {"", ".json", ".csv", ".md", ".txt", ".png", ".py", ".sh", ".pdf"}
+    bad_ext = {}
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in ("__pycache__", ".git")]
+        for name in files:
+            ext = os.path.splitext(name)[1].lower()
+            if ext not in SHIPPED:
+                bad_ext.setdefault(ext or name, []).append(os.path.relpath(os.path.join(base, name), ROOT))
+    check("package ships only renderable types (json/csv/md/txt/png + code)", not bad_ext, bad_ext)
     # The documented commands are what a harness copies out of SKILL.md. A renamed script or a
     # `python` that only exists as `python3` on the target image both turn into a failed case.
     skill = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read()
@@ -236,10 +249,16 @@ def packaging_tests():
                             "--work", os.path.join(tmp, "work"), "--out", os.path.join(tmp, "out")],
                            cwd=tmp, capture_output=True, text=True, timeout=300)
         res = os.path.join(tmp, "out", "result.json")
+        outdir = os.path.join(tmp, "out")
         ok = r.returncode == 0 and os.path.exists(res) and \
             json.load(open(res, encoding="utf-8"))["status"] == "success"
         check("`bash run.sh all` works from an unrelated cwd", ok,
               (r.returncode, (r.stderr or r.stdout)[-400:]))
+        produced = sorted({os.path.splitext(n)[1].lower() for n in os.listdir(outdir)}) \
+            if os.path.isdir(outdir) else []
+        check("a run's output directory holds only accepted file types",
+              bool(produced) and set(produced) <= {"", ".json", ".csv", ".md", ".txt", ".png", ".pdf"},
+              produced)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

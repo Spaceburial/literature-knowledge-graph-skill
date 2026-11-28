@@ -20,6 +20,20 @@ COLORS = {"material": "#4C72B0", "method": "#55A868", "metric": "#C44E52", "task
           "researcher": "#DD8452", "dataset": "#937860"}
 
 
+def wrap_label(text, width=34):
+    """Long labels ran off the left edge; two short lines stay inside the canvas."""
+    words, lines, cur = str(text).split(), [], ""
+    for w in words:
+        if cur and len(cur) + len(w) + 1 > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    if cur:
+        lines.append(cur)
+    return "\n".join(lines) or str(text)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--graph", default="/app/work/graph.json")
@@ -81,8 +95,9 @@ def main():
         ax.scatter(x, y, s=420, c=COLORS.get(n.get("type"), "#999"),
                    edgecolors="white", linewidths=1.3, zorder=3)
         ha = "right" if x < 0 else ("left" if x > 0 else "center")
-        ax.text(x + (0.03 if x > 0 else -0.03 if x < 0 else 0), y + (0.04 if x == 0 else 0),
-                n["label"], fontsize=7, ha=ha, va="bottom" if x == 0 else "center", zorder=4)
+        ax.text(x + (0.09 if x > 0 else -0.09 if x < 0 else 0), y + (0.04 if x == 0 else 0),
+                wrap_label(n["label"]), fontsize=7, ha=ha, va="bottom" if x == 0 else "center", zorder=4,
+                linespacing=1.05)
     for x, t in ((-1.0, "primary only"), (0.0, "shared concepts"), (1.0, "secondary only")):
         ax.text(x, y1 - 0.15, t, ha="center", fontsize=9, fontweight="bold", color="#333")
     present = {n.get("type") for n in nodes}

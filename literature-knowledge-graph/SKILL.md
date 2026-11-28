@@ -16,7 +16,12 @@ Given a case directory with papers and a task, it writes:
 | `/app/work/graph.json` | validated graph: ids, verified evidence, merge log, conflict log, uncertainty |
 | `/app/work/queries_result.json` | ≥3 executed queries with evidence |
 | `/app/output/result.json` | deliverable: `case_id` + all `output_contract` fields + status/uncertainty |
-| `/app/output/graph.{json,svg,png,mmd,graphml}`, `nodes.csv`, `edges.csv`, `evidence.csv`, `graph_report.md` | exports, rendered preview (SVG needs no third-party import; PNG is optional) and readable report |
+| `/app/output/graph.{json,png}`, `nodes.csv`, `edges.csv`, `evidence.csv`, `graph_report.md` | exports, rendered preview (PNG) and readable report |
+
+The answer directory holds only `json`, `csv`, `md`, `txt`, `png`. Mermaid, SVG and GraphML are
+*optional local* forms: `--diagrams` (or `--mmd` / `--graphml` on `export_graph.py`) writes them
+into the work directory, never into `/app/output` — the submission pre-check rejects those types
+before anything is scored.
 
 All commands below use `$SKILL_DIR` = the directory that contains this `SKILL.md`
 (the evaluator installs it at `/skills/weekly-skill`). Set it once per shell:
@@ -175,7 +180,7 @@ python3 $SKILL_DIR/scripts/query_graph.py  --graph /app/work/graph.json \
        --out /app/work/queries_result.json
 python3 $SKILL_DIR/scripts/export_graph.py --graph /app/work/graph.json \
        --queries /app/work/queries_result.json --outdir /app/output
-python3 $SKILL_DIR/scripts/render_svg.py --graph /app/work/graph.json --out /app/output/graph.svg
+python3 $SKILL_DIR/scripts/render_svg.py --graph /app/work/graph.json --out /app/work/graph.svg  # optional local diagram
 python3 $SKILL_DIR/scripts/render_png.py --graph /app/work/graph.json --out /app/output/graph.png
 python3 $SKILL_DIR/scripts/finalize.py     --bundle /app/work/case_bundle.json \
        --graph /app/work/graph.json --queries /app/work/queries_result.json \

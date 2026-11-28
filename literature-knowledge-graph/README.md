@@ -17,7 +17,7 @@ bash run.sh all --case-dir examples/demo_perovskite/input \
      --annotations examples/demo_perovskite/annotations.example.json \
      --queries examples/demo_perovskite/queries.example.json --work work --out out
 
-# 2 · check the installation (31 self-test checks)
+# 2 · check the installation (33 self-test checks)
 bash run.sh test
 
 # 3 · ask the graph one question, with its evidence printed
@@ -52,9 +52,13 @@ Q1 metric_compare -> answered
 decisions, conflicts and queries — it is meant to be readable on its own.
 
 Command 1 writes `out/result.json` (the graded deliverable: `status`, `summary`,
-`evidence_index`, `uncertainty`, `validation`) plus `nodes.csv`, `edges.csv`, `evidence.csv`,
-`graph.mmd`, `graph.graphml` and `graph.svg`. The single-query form prints the answer; a whole query file
-stays in `queries_result.json`, the source of truth (`-v` prints every answer).
+`evidence_index`, `uncertainty`, `validation`) plus `nodes.csv`, `edges.csv`, `evidence.csv` and
+`graph_report.md` (and `graph.json`). Mermaid, GraphML and SVG are **opt-in local forms**: add
+`--diagrams` to `run.sh all` (or `--mmd` / `--graphml` to `export_graph.py`) and send them to a
+work directory. The submission pre-check accepts only `json/csv/md/txt/png` in an answer
+directory and fails the attempt on a `.mmd` or `.graphml` before anything is scored. The
+single-query form prints the answer; a whole query file stays in `queries_result.json`, the
+source of truth (`-v` prints every answer).
 
 The same pipeline stage by stage, when you need to inspect the intermediates:
 
@@ -174,8 +178,8 @@ writing an empty graph.
 | `scripts/verify_evidence.py` | the only component allowed to declare a quote verified (exact/normalized/fuzzy/not_found) |
 | `scripts/build_graph.py` | verify evidence, assign ids, merge aliases, log conflicts → `graph.json` |
 | `scripts/query_graph.py` | 7 query types, each returning evidence and an explicit `undetermined` branch |
-| `scripts/export_graph.py` | `graph.mmd`, `graph.graphml`, `nodes.csv`, `edges.csv`, `evidence.csv`, `graph_report.md` |
-| `scripts/render_svg.py` | `graph.svg` preview: standard library only, deterministic, drawn even when no image stack exists |
+| `scripts/export_graph.py` | `nodes.csv`, `edges.csv`, `evidence.csv`, `graph_report.md`; `--mmd` / `--graphml` add the diagram forms for local viewing only |
+| `scripts/render_svg.py` | optional `graph.svg` preview (standard library only, deterministic); local viewing only — the answer directory rejects `.svg` |
 | `scripts/finalize.py` | `result.json` with every `output_contract` field + honest status + validation |
 | `scripts/add_paper.py` | incremental update: merge a new paper, preserve existing ids, log added/merged/conflicts |
 | `scripts/heuristic_extract.py` | deterministic fallback extractor (baseline, not the quality path) |
@@ -184,7 +188,7 @@ writing an empty graph.
 | `run.sh` | stage dispatcher: `prepare \| build \| query \| export \| finalize \| extract \| test \| verify \| all` (`extract` takes `--bundle`/`--out`; `verify` runs both suites) |
 | `templates/` | fill-in annotation JSON + a per-window extraction prompt |
 | `examples/demo_perovskite/` | a real two-paper worked example (inputs, curated annotations, outputs) |
-| `tests/selftest.py` | 31 checks: quote verification, merge safety, type conflicts, end-to-end, packaging (modes, entry points, documented paths) |
+| `tests/selftest.py` | 33 checks: quote verification, merge safety, type conflicts, end-to-end, packaging (modes, entry points, documented paths, file types) |
 | `docs/` | method, limitations, measured gain, budget, changelog, attempt ledger, usability test |
 
 ## Runtime contract
@@ -244,9 +248,9 @@ conflicts, 6/6 queries answered, `status="success"`.
 ## Testing
 
 ```bash
-bash run.sh verify                       # the gate: 31 self-test + 102 regression checks, exit 0 = pass
+bash run.sh verify                       # the gate: 33 self-test + 102 regression checks, exit 0 = pass
 bash run.sh test                         # self-test only
-python3 tests/regression/regression.py    # regression only (R1–R17)
+python3 tests/regression/regression.py    # regression only (R1–R18)
 ```
 
 ## Version and provenance

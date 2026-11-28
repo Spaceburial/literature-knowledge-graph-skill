@@ -1,96 +1,87 @@
 # Attempt ledger
 
-Every submission, its channel, bundle hash, observed state and what was learned. Written by `tools/poll_attempt.py --record`; failed attempts stay in the table.
+Every submission we made, the state the platform reports for it, and what was learned. Each row
+is a `GET https://play.bohrium.com/api/attempts/{id}` reading taken 2026-11-28 (UTC+8); failed
+attempts stay in the table.
 
 | when (UTC) | attempt | status | exec | score | queue | note |
 |---|---|---|---|---|---|---|
 | 2026-11-26 13:06 | 113463 | draft | - | 0.0 | incomplete bundle | 平台 ARM 上传实验:`bundleStatus=incomplete`,报缺 execution / characterization / trace 三模态;`POST /submit` 400 要求轨迹。结论:本题不走该通道 |
-| 2026-11-26 13:10 | 113475 | submitted | - | 0.0 | queued | 与 113476 同包(重复提交:为读取返回头重跑了同一命令);平台无删除入口 |
-| 2026-11-26 13:38 | 113476 | submitted | - | 0.0 | queued | v1.0,CLI 0.1.58,包 sha256 `c1bb5398…`,2.61 MB / 75 成员 |
-| 2026-11-26 13:40 | 113476 | submitted | - | 0.0 | queued | W1 变更后复查 |
-| 2026-11-26 13:46 | 113476 | submitted | - | 0.0 | queued | W2/W3 提交包更新 |
-| 2026-11-26 14:20 | 113476 | submitted | - | 0.0 | queued | W4 开工时复查:`scoringState.state=queued`,`resultsJson=null`,`execStatus=null`,`createdAt` 未变,仍未出分;113475 同状态 |
-| 2026-11-27 00:32 | 113476 | submitted | - | 0.0 | queued | W7 复查:仍未出分;worker 打分前沿冻结在 112648(11-26 04:12),其后 66 条全部 queued,我方前方约 31 条。归因不成立,不重交 |
-| 2026-11-27 00:58 | 114092 | submitted | - | 0.0 | queued | 当前包首次提交(v1.3.2,49 文件 / 644 权限 / 含 R14);bundle 与 submission 逐字节相同;sha256 464a9451…;modelTag 仍 unknown(环境未提供模型/harness 标识,不自造) |
-| 2026-11-27 00:58 | 114091 | submitted | - | 0.0 | queued | 同包重复(上一命令的输出被管道过滤,但 submit 已执行);与 114092 相隔 8 s,可作 ±7 噪声对 |
-| 2026-11-27 01:05 | 114103 | submitted | - | 0.0 | queued | v1.3.3(权限 644 / 文档改 python3 / case-dir 容错 / selftest 31);bundle 内 skill 与 submission 逐字节相同;sha256 73fde0cf…;409 实测:平台不允许替换既有 attempt 的包,故必须新开 |
-| 2026-11-27 01:14 | 114109 | submitted | - | 0.0 | queued | v1.3.5:标注词汇 entities/relations 兼容 + 字段类型强制转换(修 3 处 AttributeError 崩渍)+ 测试 31/96;bundle 与 submission 逐字节相同;sha256 f9d53d84… |
-| 2026-11-27 01:21 | 114113 | submitted | - | 0.0 | queued | v1.3.6:无后缀文件/paragraphs.json/P1-P2 键控输入的修正(此前 0 段落或两篇塌成一个 source);测试 31/102;bundle 与 submission 逐字节相同;sha256 a86fec8f… |
+| 2026-11-26 13:10 | 113475 | pending_review | failed | 0.0 | 重复提交 | 平台按 `outputs/` 文件的 SHA256 判重,内容与 113476 相同 → 只评最新一笔,本笔不评("不扣除提交额度") |
+| 2026-11-26 13:10 | 113476 | pending_review | failed | 0.0 | 预检 | `outputs/graph.mmd`、`results/graph.mmd` 不支持的文件类型;v1.0 包,`sha256 c1bb5398…` |
+| 2026-11-27 00:58 | 114091 | pending_review | failed | 0.0 | 预检 | `outputs/graph.graphml`;v1.3.2,`sha256 464a9451…` |
+| 2026-11-27 00:58 | 114092 | pending_review | failed | 0.0 | 预检 | 与 114091 同包,相隔 8 s |
+| 2026-11-27 01:05 | 114103 | pending_review | failed | 0.0 | 预检 | `graph.graphml`;v1.3.3,`sha256 73fde0cf…` |
+| 2026-11-27 01:14 | 114109 | pending_review | failed | 0.0 | 预检 | `graph.graphml`;v1.3.5,`sha256 f9d53d84…` |
+| 2026-11-27 01:21 | 114113 | pending_review | failed | 0.0 | 预检 | `graph.graphml`;v1.3.6,`sha256 a86fec8f…`。该包同时带 `graph.mmd`,预检只点名一个类型 |
+| 2026-11-28 12:42 | 122188 | submitted | - | 0.0 | queued | v1.3.7(去 graphml,仍带 `graph.mmd` / `graph.svg`);截至本文仍无 `execLog`。按下面的口径预期在 `.mmd` 上被拒,**不要复制这个包** |
 
-## Live attempts (2026-11-27 01:00 UTC)
+## 预检口径 — 七笔失败全部卡在这里(2026-11-28 实测)
 
-| attempt | package | state |
-|---|---|---|
-| **114113** | **v1.3.6** (current): extensionless/`paragraphs.json`/paper-keyed inputs, `entities`/`relations` vocabulary, field-type coercion, modes 644, self-test 31 / regression 102, `sha256 a86fec8f…` | `submitted`, `bundleStatus=null`, `scoringState=queued`, `modelTag=unknown` |
-| 114109 | v1.3.5: vocabulary + type coercion, regression 96 | `submitted`, `queued`, `sha256 f9d53d84…` |
-| 114103 | v1.3.3: files 644, `python3` everywhere, case-dir tolerance | `submitted`, `queued`, `sha256 73fde0cf…` |
-| 114091 / 114092 | v1.3.2, `sha256 464a9451…`; identical except file modes, `python`/`python3` and two doc lines | `submitted`, `queued` |
-| 113475 / 113476 | v1.0-era, `oneOf` schema, 4 merge decisions, `sha256 c1bb5398…` | `submitted`, `queued` since 11-26 13:10 |
+`GET /api/challenges/product-arena-10-760d1a0b` 的 `scoring` 字段:
 
-The platform refuses to replace an attempt's bundle: `--attempt-id 114092 --bundle …` returns
-`HTTP 409 submission_conflict` ("this attempt already has a different submission"). A corrected
-package therefore always costs a new attempt; checked on 11-27 01:04 UTC rather than assumed.
+```json
+{"strategy": "human_review_only",
+ "formula_summary": "No automated scoring; reviewers grade attempts manually.",
+ "score_range": [0, 100]}
+```
 
-`modelTag=unknown` on all four: the CLI takes `--model`/`--harness` as self-reported strings and
-this environment exports neither (no `PLAYGROUND_MODEL`/`PLAYGROUND_HARNESS`, no `/logs/agent`
-session file). Reporting a name that was not observed would be an invention, so the field stays
-`unknown`.
+即**人工评审**,没有自动打分 worker。此前"worker 打分前沿冻结在 112648"的推断不成立:失败不在
+评分环节,而在沙箱之前的格式预检。原文是
 
-The duplicate pair of the current package (114091, 114092, 8 s apart) exists because a command whose
-stdout was piped through a filter still executed the submission twice; it is kept as the noise pair
-the attribution rule asks for. Platform has no delete endpoint.
+> 【未进入沙箱评测 · 格式不匹配（不扣次数）】提交格式不匹配（预检未通过）：
+> `outputs/graph.mmd` 属于不支持的文件类型（unsupported Skill resource: graph.mmd）；
+> `results/graph.mmd` 属于不支持的文件类型（unsupported Skill resource: graph.mmd）。
+
+从七条 `execLog` 反推出来的三条规则:
+
+- **扫的是 `outputs/`,不是 `skills/`。** 113476 包里 `skills/…/output/graph.graphml` 确实存在却
+  没被点名,而 `outputs/` 与 `results/` 被同时点名——后者是前者的镜像。
+- **一次只报一个类型。** 114113 同时带 `graph.graphml` 与 `graph.mmd`,只报了 graphml。包里每多
+  一种被拒的类型,就多浪费一轮 1.5–3 h。
+- **被拒就什么都看不到。** 预检失败不进沙箱,评审拿不到任何产物与轨迹,分数没有意义。
+
+答案目录因此只放 `json / csv / md / txt / png`(契约本身点名要求 PNG 预览)。`.mmd`、
+`.graphml`、`.jsonl`、`.tsv`、`.log`、`.ps1` 一律不进 `outputs/`;`.svg` 没有观测样本,按不安全
+处理。v1.3.8 把这条写进了代码与测试:
+
+- `export_graph.py` 默认只写 `nodes.csv` / `edges.csv` / `evidence.csv` / `graph_report.md`;
+  `--mmd` / `--graphml` 才写图格式。
+- `run_all.py` 默认不跑 `render_svg.py`;`--diagrams` 一次性恢复 mmd + graphml + svg。
+- `examples/demo_perovskite/output/` 不再带这三种文件。
+- 自检 33 项(新增包内类型审计、运行输出目录类型审计);回归 **R1–R18 / 102 项**(R18 锁死默认
+  产物集合与 SKILL.md 的产物行)。
+
+## 配额与不可替换
+
+- 预检失败不扣提交次数(平台原话"不扣除您的提交次数"),但每轮仍要等 1.5–3 h,并留下一行记录。
+- 平台**不允许**替换既有 attempt 的包:`--attempt-id X --bundle …` 返回
+  `HTTP 409 submission_conflict`("this attempt already has a different submission")。修正只能
+  新开一笔;11-27 01:04 UTC 实测,不是推测。
+- 113475/113476 是"同包重复提交"的实测样本:平台按产物 SHA256 判重,只评最新一笔,平台没有删除入口。
 
 ## Attribution rule — what a score means, fixed before the score arrives
 
-The worker has not scored 113476 yet (`scoringState.state=queued`, no `execStatus`, no
-`scorecard`). Attribution is therefore written down in advance so the decision is mechanical
-rather than argued after the fact. Noise between submissions of one package is about ±7 points
-(`analysis/competitor_analysis.md`), so a single score is never read against a threshold; two
-attempts of this package are already queued (113476, 113475) and their median is the estimate.
-
-Read in this order, and stop at the first line that applies:
+分数下来之前先把读法写死,免得事后编故事。评审是人工的,噪声按
+`analysis/competitor_analysis.md` 的 ±7 分估计;单个分数不对阈值,同包的两次提交取中位数。
 
 | observation | reading | action |
 |---|---|---|
-| `execStatus=failed` or `status=pending_review` | the run never produced a judged artifact; the score says nothing about the Skill | fix execution only (input paths, timeouts, crash); no extraction-rule changes; resubmit once |
-| `execStatus` ok, score < 62 | the Skill was read and did not help, or hurt | attribute per dimension from `scorecard`; change the dimension that scored lowest, not the whole package |
-| `execStatus` ok, 62 ≤ score < 72 | unattributed middle: within noise of the 50–65 band that CLI-channel peers occupy | one targeted change per submission; keep the package stable so the next score is comparable |
-| `execStatus` ok, score ≥ 72 | the package is the asset; further edits risk regression | freeze the extraction rules; only doc/infra fixes; resubmit only if a scored dimension is clearly 0 |
-| any score with a 0 on one rubric line (实际效果/使用增益/创新增益/可靠体验/生态贡献) | that dimension was not recognised at all | fix that dimension; a 0 is a claim about a missing artifact, not about quality |
+| `execStatus=failed` 且 `execLog` 提到"不支持的文件类型" | 预检没过,评分环节根本没看到包 | 只改文件类型,不动抽取规则,自检全绿再交一笔 |
+| `execStatus=failed`,日志是崩溃/超时/路径问题 | 执行没过,分数与 Skill 质量无关 | 修执行路径,不改编排 |
+| `execStatus` ok,分数 < 62 | Skill 被读过但没帮上忙,或帮了倒忙 | 按维度改最低的一项,不要整包重写 |
+| `execStatus` ok,62 ≤ 分数 < 72 | 噪声带内,与 CLI 通道同行 50–65 的分不开 | 一次只改一处,包保持稳定以便比较 |
+| `execStatus` ok,分数 ≥ 72 | 包本身是资产,继续改就是赌博 | 冻结抽取规则,只做文档/基建修复 |
+| 任一维度 0 分(实际效果/使用增益/创新增益/可靠体验/生态贡献) | 该维度没有被识别到,通常是缺产物而不是质量差 | 补那一类产物,不要改别的 |
 
-Independent of the score, a resubmission must differ in something the grader can see, otherwise
-it spends a queue slot on the same expectation. The candidate differences after W4 are: numeric
-guard on quotes (evidence correctness), non-silent failures (reliability), and a README that a
-stranger can follow (ecosystem). `modelTag` is `unknown` on both live attempts; any resubmission
-should pass `--model`/`--harness` so the tag is recorded.
+`modelTag` 一直是 `unknown`:CLI 的 `--model` / `--harness` 是自报字段,这个环境不提供真实标识
+(没有 `PLAYGROUND_MODEL` / `PLAYGROUND_HARNESS`,也没有 `/logs/agent` 会话文件)。编一个名字等于
+在评审面前造假,所以留 `unknown`。
 
-## Why there is nothing to attribute yet (2026-11-27 00:20 UTC)
+## 包与验证的既有事实(不要退化)
 
-The queue is not slow, it is stopped. Read from the public attempt list, all 66 attempts of this
-challenge created after 2026-11-26T04:12Z are still `scoringState.state=queued`; the last attempt
-the worker scored is 112648, created 04:12. The attempts that do change state after that point are
-`pending_review`/`execStatus=failed` — the execution path, not the scoring path.
-
-| observation | value |
-|---|---|
-| last scored attempt | 112648, `createdAt` 2026-11-26T04:12:32Z, score 59, `scoreIsFinal=true` |
-| attempts created after it | 66, all `queued` except `pending_review`/`draft` |
-| our position | 113476 is ~31 attempts behind that frontier; its duplicate 113475 sits one slot earlier |
-| 113476 state | `status=submitted`, `execStatus=null`, `resultsJson=null`, `score=0.0`, `createdAt` unchanged for 11 h |
-
-Two consequences, both mechanical:
-
-- A **resubmission now does not buy time**: the new attempt would join the same stopped queue,
-  behind the same frontier, and the two queued attempts of this package already bracket the noise
-  (`analysis/competitor_analysis.md`: ±7). Nothing in the attribution rule can run until a score
-  exists, and a score cannot depend on when the row is added to a stalled queue.
-- 113476's bundle is **not** the current package. Replaying `skills/literature-knowledge-graph/`
-  from `bohrium/submitted-bundle-113476.zip` end to end on the demo case gives `status=success`,
-  35 nodes / 34 edges, coverage 1.0 — but 4 merge decisions and 4 queries, where the current package
-  ships 9 merge decisions and 6 queries, and the bundle's `schema/graph.schema.json` still has the
-  `oneOf` root — checked under draft-07, both the built `graph.json` and the shipped
-  `annotations.example.json` fail it, because each satisfies two branches at once. Whatever score
-  lands on 113476 is therefore a reading of
-  v1.0-era artefacts, and must not be attributed to the v1.3 extraction rules. The next submission
-  carries the current package.
-
+- 结构:49 文件 / 1.4 MB / 单文件 ≤ 366 KB / 无软链(上限 50 文件、500 KB、2 MB)。
+- 自检 33 项 + 回归 R1–R18 / 102 项;demo 产物 `status=success`、35 节点 / 34 边、覆盖 1.0、
+  9 条合并决策、4 类冲突、6/6 查询。
+- 样例语料两篇真实 OA:P1 `10.3390/polym18202535`,P2 `10.1038/s41467-026-77052-8`(CC BY)。
+  位置一律 JATS 段落 id,不写 PDF 页码。

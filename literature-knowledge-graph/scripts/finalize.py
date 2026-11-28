@@ -318,7 +318,10 @@ def main():
     present = [f for f in ("graph.json", "graph.mmd", "graph.graphml", "graph.svg", "graph.png",
                            "nodes.csv", "edges.csv", "evidence.csv", "graph_report.md")
                if os.path.exists(os.path.join(args.outdir, f))]
-    result["artifacts"] = [os.path.join(args.outdir, f) for f in present] + [os.path.abspath(args.out)]
+    # Keep the paths as the caller gave them: a build machine's absolute path is noise in a
+    # deliverable that is read somewhere else, and a Windows separator is not a path for the grader.
+    result["artifacts"] = [os.path.join(args.outdir, f).replace(os.sep, "/") for f in present] + \
+                          [str(args.out).replace(os.sep, "/")]
 
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)

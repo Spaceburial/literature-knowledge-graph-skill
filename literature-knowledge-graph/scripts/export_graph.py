@@ -3,13 +3,19 @@
 """
 export_graph.py — Stage 5: export the graph in reusable, human-inspectable formats.
 
-Writes under --outdir:
-  graph.mmd        Mermaid flowchart (opens on GitHub / in editors)
-  graph.graphml    GraphML for Gephi / NetworkX / Cytoscape
+Writes under --outdir by default:
   nodes.csv        one row per node (+ evidence counts)
   edges.csv        one row per edge (+ condition, evidence count, source ids)
   evidence.csv     one row per (node|edge, source, paragraph, quote, match level)
   graph_report.md  readable summary with merge/conflict/uncertainty sections
+
+Optional, off by default because a challenge answer directory rejects these types:
+  --mmd            graph.mmd      Mermaid flowchart (view on GitHub / in an editor)
+  --graphml        graph.graphml  GraphML for Gephi / NetworkX / Cytoscape
+
+The platform pre-check that gates this challenge accepts json/csv/md/txt/png in `outputs/`
+and `results/`; a `.mmd` or `.graphml` there fails the run before anything is scored
+(observed on attempts 113476 and 114113). Generate them in a local work directory instead.
 
 All formats are plain text and deterministic, so diffs between runs are meaningful.
 """
@@ -162,6 +168,10 @@ def main():
     ap.add_argument("--graph", default="/app/work/graph.json")
     ap.add_argument("--queries", default="/app/work/queries_result.json")
     ap.add_argument("--outdir", default="/app/output")
+    ap.add_argument("--mmd", action="store_true",
+                    help="also write graph.mmd (local viewing only: an answer directory rejects it)")
+    ap.add_argument("--graphml", action="store_true",
+                    help="also write graph.graphml (local viewing only: an answer directory rejects it)")
     args = ap.parse_args()
 
     with open(args.graph, "r", encoding="utf-8") as f:
@@ -172,12 +182,21 @@ def main():
             queries = json.load(f)
 
     os.makedirs(args.outdir, exist_ok=True)
-    export_mermaid(g, os.path.join(args.outdir, "graph.mmd"))
-    export_graphml(g, os.path.join(args.outdir, "graph.graphml"))
+    written = []
+    if args.mmd:
+        export_mermaid(g, os.path.join(args.outdir, "graph.mmd"))
+        written.append("graph.mmd")
+    if args.graphml:
+        export_graphml(g, os.path.join(args.outdir, "graph.graphml"))
+        written.append("graph.graphml")
     export_csv(g, args.outdir)
     export_report(g, queries, os.path.join(args.outdir, "graph_report.md"))
-    print(f"[export_graph] wrote graph.mmd, graph.graphml, nodes.csv, edges.csv, evidence.csv, "
-          f"graph_report.md -> {args.outdir}")
+    written += ["nodes.csv", "edges.csv", "evidence.csv", "graph_report.md"]
+    print(f"[export_graph] wrote {', '.join(written)} -> {args.outdir}")
+    if not (args.mmd and args.graphml):
+        skipped = [n for n, on in (("graph.mmd", args.mmd), ("graph.graphml", args.graphml)) if not on]
+        print(f"[export_graph] not written (add --mmd / --graphml for local viewing): "
+              f"{', '.join(skipped)}")
 
 
 if __name__ == "__main__":

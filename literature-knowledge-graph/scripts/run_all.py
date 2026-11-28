@@ -46,6 +46,9 @@ def main():
     ap.add_argument("--queries", default=None, help="query file for the query stage")
     ap.add_argument("--no-heuristic", action="store_true")
     ap.add_argument("--strict", action="store_true")
+    ap.add_argument("--diagrams", action="store_true",
+                    help="also write graph.mmd / graph.graphml / graph.svg for local viewing "
+                         "(never into a challenge answer directory: the pre-check rejects them)")
     args = ap.parse_args()
 
     if not args.case_dir:
@@ -87,13 +90,18 @@ def main():
     if args.queries:
         qargs += ["--queries", args.queries]
     must(run(qargs, "Stage 4 query_graph"), "Stage 4 query_graph")
-    must(run([PY, os.path.join(HERE, "export_graph.py"), "--graph", graph, "--queries", qres,
-              "--outdir", args.out], "Stage 5 export_graph"), "Stage 5 export_graph")
-    # SVG first: it needs nothing but the standard library, so the preview exists even when the
-    # image stack is missing. PNG is a second, optional form for viewers that prefer a bitmap.
-    must(run([PY, os.path.join(HERE, "render_svg.py"), "--graph", graph,
-              "--out", os.path.join(args.out, "graph.svg")], "Stage 5b render_svg"),
-         "Stage 5b render_svg")
+    export_args = [PY, os.path.join(HERE, "export_graph.py"), "--graph", graph, "--queries", qres,
+                   "--outdir", args.out]
+    if args.diagrams:
+        export_args += ["--mmd", "--graphml"]
+    must(run(export_args, "Stage 5 export_graph"), "Stage 5 export_graph")
+    # Diagram formats are opt-in. The challenge pre-check rejects .mmd/.graphml/.svg in an answer
+    # directory (observed: attempts 113476 and 114113 failed before scoring), and the contract asks
+    # for a PNG preview, which is produced below and is accepted.
+    if args.diagrams:
+        must(run([PY, os.path.join(HERE, "render_svg.py"), "--graph", graph,
+                  "--out", os.path.join(args.out, "graph.svg")], "Stage 5b render_svg"),
+             "Stage 5b render_svg")
     run([PY, os.path.join(HERE, "render_png.py"), "--graph", graph,
          "--out", os.path.join(args.out, "graph.png")], "Stage 5c render_png (optional)")
     must(run([PY, os.path.join(HERE, "finalize.py"), "--bundle", bundle, "--graph", graph,

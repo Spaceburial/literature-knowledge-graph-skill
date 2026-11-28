@@ -5582,6 +5582,71 @@
         "P2/Par68"
        ]
       }
+     ],
+     "undetermined": [
+      {
+       "kind": "value_not_reported_in_text",
+       "detail": "P2 device PCE is presented only as a box/distribution plot (15 devices); no single numeric PCE is stated in the body text, so no PCE node value was extracted for P2.",
+       "items": [
+        "P2/Par31"
+       ]
+      },
+      {
+       "kind": "value_not_reported_in_text",
+       "detail": "P1 aging conditions (illumination, humidity, encapsulation) for the 500 h retention are not specified in the cited paragraph; only retention fractions were extracted.",
+       "items": [
+        "P1/d0069"
+       ]
+      },
+      {
+       "kind": "undetermined_relation",
+       "detail": "No paper compares its devices against the other paper; no cross-paper outperforms relation is asserted.",
+       "items": [
+        "cross-paper"
+       ]
+      },
+      {
+       "item": "N0001",
+       "kind": "cross_paper_generic_term",
+       "label": "perovskite solar cells",
+       "detail": "surface appears in ['P1', 'P2']; merged as a shared concept, NOT as one physical sample/model instance"
+      },
+      {
+       "item": "N0002",
+       "kind": "cross_paper_generic_term",
+       "label": "power conversion efficiency",
+       "detail": "surface appears in ['P1', 'P2']; merged as a shared concept, NOT as one physical sample/model instance"
+      },
+      {
+       "item": "N0003",
+       "kind": "cross_paper_generic_term",
+       "label": "stability",
+       "detail": "surface appears in ['P1', 'P2']; merged as a shared concept, NOT as one physical sample/model instance"
+      },
+      {
+       "item": "N0015",
+       "kind": "cross_paper_generic_term",
+       "label": "perovskite absorber",
+       "detail": "surface appears in ['P1', 'P2']; merged as a shared concept, NOT as one physical sample/model instance"
+      },
+      {
+       "item": "N0017",
+       "kind": "cross_paper_generic_term",
+       "label": "non-radiative recombination",
+       "detail": "surface appears in ['P1', 'P2']; merged as a shared concept, NOT as one physical sample/model instance"
+      },
+      {
+       "item": "N0020",
+       "kind": "cross_paper_generic_term",
+       "label": "Spiro-OMeTAD",
+       "detail": "surface appears in ['P1', 'P2']; merged as a shared concept, NOT as one physical sample/model instance"
+      },
+      {
+       "item": "N0024",
+       "kind": "cross_paper_generic_term",
+       "label": "passivation",
+       "detail": "surface appears in ['P1', 'P2']; merged as a shared concept, NOT as one physical sample/model instance"
+      }
      ]
     },
     "notes": [
@@ -7011,9 +7076,9 @@
  },
  "extraction_mode": "agent",
  "runtime": {
-  "prepare_seconds": 0.211,
-  "build_seconds": 0.05,
-  "finalize_seconds": 0.009
+  "prepare_seconds": 0.102,
+  "build_seconds": 0.034,
+  "finalize_seconds": 0.031
  },
  "budget": {
   "max_paragraphs": null,
@@ -7061,14 +7126,11 @@
  },
  "artifacts": [
   "examples/demo_perovskite/output/graph.json",
-  "examples/demo_perovskite/output/graph.mmd",
-  "examples/demo_perovskite/output/graph.graphml",
-  "examples/demo_perovskite/output/graph.svg",
   "examples/demo_perovskite/output/nodes.csv",
   "examples/demo_perovskite/output/edges.csv",
   "examples/demo_perovskite/output/evidence.csv",
   "examples/demo_perovskite/output/graph_report.md",
-  "/run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/user-files/compitition/submission/examples/demo_perovskite/output/result.json"
+  "examples/demo_perovskite/output/result.json"
  ],
  "entities": [
   {
