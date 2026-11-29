@@ -101,6 +101,75 @@ def find_case_dir(explicit):
     return None
 
 
+NON_MATERIAL_JSON_NAMES = {
+    "case.json", "corpus-manifest.json", "manifest.json", "queries.json", "query.json",
+    "annotation.json", "annotations.json", "schema.json", "submission.json", "metadata.json",
+    "graph.json", "result.json", "package.json", "interface-example.json",
+}
+
+
+def declared_resource_files(case_dir, warnings):
+    """Return resources declared by environment/resources.yaml, resolved beside the manifest.
+
+    The official runtime keeps case.json/task.md at /input but may place scientific materials
+    below /input/environment. The manifest uses a bounded YAML subset; reading only its scalar
+    `path` fields avoids a PyYAML dependency. Every accepted path must remain below environment/.
+    """
+    env_dir = os.path.join(case_dir, "environment")
+    manifest_path = os.path.join(env_dir, "resources.yaml")
+    if not os.path.isfile(manifest_path):
+        return None, []
+    try:
+        with open(manifest_path, "r", encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+    except OSError as exc:
+        warnings.append(f"environment/resources.yaml unreadable: {exc}")
+        return "environment/resources.yaml", []
+
+    files = []
+    real_env = os.path.realpath(env_dir)
+    for raw in lines:
+        match = re.match(r"^\s*(?:-\s*)?path\s*:\s*[\"']?([^\s#\"']+)[\"']?\s*(?:#.*)?$", raw)
+        if not match:
+            continue
+        ref = match.group(1).replace("\\", "/")
+        normalized = ref[12:] if ref.startswith("environment/") else ref
+        if (not normalized or normalized.startswith("/") or re.match(r"^[A-Za-z]:", normalized)
+                or ".." in normalized.split("/")):
+            warnings.append(f"resources.yaml path escapes environment/: {ref}; ignored.")
+            continue
+        full = os.path.abspath(os.path.join(env_dir, *normalized.split("/")))
+        try:
+            inside = os.path.commonpath([real_env, os.path.realpath(full)]) == real_env
+        except ValueError:
+            inside = False
+        if not inside:
+            warnings.append(f"resources.yaml path resolves outside environment/: {ref}; ignored.")
+            continue
+        if not os.path.isfile(full):
+            warnings.append(f"resources.yaml declared file not found under environment/: {ref}")
+            continue
+        rel = os.path.relpath(full, case_dir)
+        if rel not in files:
+            files.append(rel)
+    return "environment/resources.yaml", files
+
+
+def is_declared_material(path):
+    """Select paper inputs, not execution/tool documents, from a resource manifest."""
+    base = os.path.basename(path).lower()
+    if base in {"material.json", "primary-material.json", "secondary-material.json",
+                "primary_material.json", "secondary_material.json", "material.txt"}:
+        return True
+    if base in NON_MATERIAL_JSON_NAMES or base in {"task.md", "readme.md", "readme.txt"}:
+        return False
+    if base.endswith((".pdf", ".xml")):
+        return True
+    if base.endswith((".json", ".md", ".txt")):
+        return bool(re.search(r"material|paper|paragraph|full[-_]?text|corpus|primary|secondary", base))
+    return False
+
+
 def load_json(path):
     try:
         with open(path, "r", encoding="utf-8", errors="replace") as f:
@@ -717,11 +786,16 @@ def main():
         warnings.append("case.json not found.")
 
     case_id, output_contract, task_text = extract_case_meta(case_json, case_dir, warnings)
+    resource_manifest, declared_files = declared_resource_files(case_dir, warnings)
 
     # ---- sources ----
     sources = []
     manifest = {}
-    manifest_path = os.path.join(case_dir, "corpus-manifest.json")
+    manifest_candidates = [os.path.join(case_dir, "corpus-manifest.json")]
+    manifest_candidates += [os.path.join(case_dir, f) for f in declared_files
+                            if os.path.basename(f).lower() == "corpus-manifest.json"]
+    manifest_candidates.append(os.path.join(case_dir, "environment", "corpus-manifest.json"))
+    manifest_path = next((p for p in manifest_candidates if os.path.isfile(p)), manifest_candidates[0])
     if os.path.exists(manifest_path):
         manifest = load_json(manifest_path)
         if isinstance(manifest, dict) and "__load_error__" in manifest:
@@ -775,8 +849,22 @@ def main():
         ("secondary_material.json", "secondary"),
         ("material.txt", None),
     ]
+    declared_materials = []
+    for rel in declared_files:
+        if not is_declared_material(rel):
+            continue
+        base = os.path.basename(rel).lower()
+        role = "primary" if "primary" in base else ("secondary" if "secondary" in base else None)
+        if rel not in [m[0] for m in material_files]:
+            material_files.append((rel, role))
+        declared_materials.append(rel)
+    if resource_manifest:
+        warnings.append(f"{resource_manifest}: selected {len(declared_materials)} scientific material "
+                        f"file(s) from {len(declared_files)} declared resource(s).")
     # discover PDFs / XML / Markdown / plain-text material files not covered by the fixed names
     for f in sorted(os.listdir(case_dir)):
+        if not os.path.isfile(os.path.join(case_dir, f)):
+            continue
         low = f.lower()
         if low.endswith(".xml") and f not in [m[0] for m in material_files]:
             # JATS full text downloaded from PMC arrives as one .xml per paper
@@ -822,11 +910,12 @@ def main():
         if not os.path.exists(path):
             continue
         loaded_any = True
-        role = ROLE_BY_NAME.get(fname, role_hint or "unknown")
+        base_name = os.path.basename(fname)
+        role = ROLE_BY_NAME.get(base_name, role_hint or "unknown")
         # A source id of "unknown" is unusable downstream (it cannot carry metadata and every
         # citation from that file reads the same); fall back to the file stem instead.
-        default_sid = (file_to_sid.get(fname) or role_to_sid.get(role)
-                       or re.sub(r"[^A-Za-z0-9_.-]+", "_", os.path.splitext(fname)[0]))
+        default_sid = (file_to_sid.get(fname) or file_to_sid.get(base_name) or role_to_sid.get(role)
+                       or re.sub(r"[^A-Za-z0-9_.-]+", "_", os.path.splitext(base_name)[0]))
         if fname.endswith(".xml"):
             with open(path, "r", encoding="utf-8", errors="replace") as f:
                 paragraphs += extract_paragraphs_from_xml(f.read(), default_sid, role)
@@ -912,9 +1001,10 @@ def main():
 
     # ---- attach xml originals if present (do not parse; keep for cross-check) ----
     xml_originals = {}
-    for f in os.listdir(case_dir):
-        if f.lower().endswith(".xml"):
-            xml_originals[f] = sha256_of_file(os.path.join(case_dir, f))
+    for fname, _ in material_files:
+        if fname.lower().endswith(".xml"):
+            rel = fname.replace(os.sep, "/")
+            xml_originals[rel] = sha256_of_file(os.path.join(case_dir, fname))
 
     # ---- finalise paragraph ids (derive stable ids where missing) & order ----
     per_source_counter = {}
@@ -1036,6 +1126,8 @@ def main():
         "sources": sources,
         "paragraphs": paragraphs,
         "xml_originals": xml_originals,
+        "resource_manifest": resource_manifest,
+        "declared_materials": [f.replace(os.sep, "/") for f in declared_materials],
         "budget": budget,
         "runtime": {"prepare_seconds": round(time.time() - _t0, 3)},
         "warnings": warnings,
@@ -1056,9 +1148,9 @@ def main():
         sys.stderr.write(
             f"FATAL: no readable paragraphs in {case_dir}\n"
             "  Paper text must be in material.json / primary-material.json /\n"
-            "  secondary-material.json / material.txt, or in any *.md, *.txt, *.pdf, *.xml\n"
-            "  in that directory. corpus-manifest.json is metadata only: the files it lists\n"
-            "  are NOT parsed for text.\n")
+            "  secondary-material.json / material.txt, any *.md, *.txt, *.pdf, *.xml, or\n"
+            "  materials declared by environment/resources.yaml. corpus-manifest.json is metadata only:\n"
+            "  its entries are NOT parsed for text unless they also occur as material resources.\n")
         if SHORT_DROPPED:
             sys.stderr.write(
                 f"  {len(SHORT_DROPPED)} block(s) were found but skipped: paragraph text shorter\n"

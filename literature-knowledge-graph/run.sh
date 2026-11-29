@@ -16,8 +16,16 @@ case "$stage" in
   export)   exec python3 "$HERE/scripts/export_graph.py" "$@" ;;
   finalize) exec python3 "$HERE/scripts/finalize.py" "$@" ;;
   extract)  exec python3 "$HERE/scripts/heuristic_extract.py" "$@" ;;
-  test)     exec python3 "$HERE/tests/selftest.py" ;;
-  verify)   python3 "$HERE/tests/selftest.py" && exec python3 "$HERE/tests/regression/regression.py" ;;
+  test|verify)
+    if [[ ! -f "$HERE/tests/selftest.py" || ! -f "$HERE/tests/regression/regression.py" ]]; then
+      echo "Development tests are not included in the runtime Skill; run them from the source repository." >&2
+      exit 2
+    fi
+    if [[ "$stage" == "test" ]]; then
+      exec python3 "$HERE/tests/selftest.py"
+    fi
+    python3 "$HERE/tests/selftest.py" && exec python3 "$HERE/tests/regression/regression.py"
+    ;;
   all)      exec python3 "$HERE/scripts/run_all.py" "$@" ;;
   *) echo "usage: $0 {prepare|build|query|export|finalize|extract|test|verify|all} [args...]" >&2; exit 2 ;;
 esac

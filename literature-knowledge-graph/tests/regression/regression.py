@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""regression.py — the eighteen cases a change must not break before a submission.
+"""regression.py — the nineteen cases a change must not break before a submission.
 
 R1 full two-paper case         -> success, 35/34, >=3 queries answered
 R2 one paper, no case.json     -> partial, says which evidence/identity is missing
@@ -40,13 +40,14 @@ R16 wrong field types         -> type/quote/label as a list, mentions as a bare 
 R17 file and dict shapes      -> extensionless P1/P2 and an extra paragraphs.json are read; a
                                 paper-keyed dict keeps two sources and does not double its
                                 paragraphs; lowercase p1/p2 stay paragraph ids
-R18 answer-directory types    -> the default export writes no mmd/graphml/svg, its file types are
-                                all accepted by the submission pre-check, the diagram flags still
-                                work when asked for, and SKILL.md does not advertise them
+R18 runtime output types      -> the default export stays JSON/CSV/Markdown; editable diagrams
+                                retain a real runtime PNG preview, separate from Skill packaging
+R19 official resource layout  -> environment/resources.yaml resolves nested primary/secondary
+                                materials without ingesting interface or execution documents
 
 Run before every submission:
 
-    python3 tests/regression/regression.py          # all seventeen
+    python3 tests/regression/regression.py          # all nineteen
     python3 tests/regression/regression.py R4 R6    # a subset
 
 Exit code 0 = all pass. Each case is independent and builds its own fixture in a temp dir.
@@ -939,7 +940,7 @@ def r17(work):
 
 # ---------------------------------------------------------------- R18
 def r18(work):
-    print("[R18] answer-directory file types")
+    print("[R18] runtime output types and diagram preview rules")
     bundle = os.path.join(work, "case_bundle.json")
     sh([os.path.join(SCRIPTS, "prepare_case.py"), "--case-dir", os.path.join(DEMO, "input"),
         "--out", bundle])
@@ -956,25 +957,88 @@ def r18(work):
           not ({"graph.mmd", "graph.graphml"} & names), sorted(names))
     check("default export still writes the csv/md set",
           {"nodes.csv", "edges.csv", "evidence.csv", "graph_report.md"} <= names, sorted(names))
-    check("default export's file types are all accepted by the pre-check",
-          {os.path.splitext(n)[1].lower() for n in names} <= {"", ".json", ".csv", ".md", ".txt", ".png", ".pdf"},
+    check("default runtime export stays JSON/CSV/Markdown",
+          {os.path.splitext(n)[1].lower() for n in names} <= {"", ".json", ".csv", ".md", ".txt"},
           sorted(names))
     out2 = os.path.join(work, "out_diagrams")
     os.makedirs(out2, exist_ok=True)
     sh([os.path.join(SCRIPTS, "export_graph.py"), "--graph", g, "--queries", q, "--outdir", out2,
         "--mmd", "--graphml"])
     names2 = set(os.listdir(out2))
-    check("--mmd/--graphml add the two diagram files (local viewing only)",
+    check("--mmd/--graphml add editable runtime diagram forms",
           {"graph.mmd", "graph.graphml"} <= names2, sorted(names2))
     skill = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read()
-    line = next((l for l in skill.splitlines() if "/app/output/graph." in l), "")
-    check("SKILL.md does not advertise diagram formats in the answer directory",
-          bool(line) and not re.search(r"mmd|graphml|svg", line, re.I), line[:160])
+    check("SKILL.md separates submission resources from runtime binary artifacts",
+          "submitted Skill package" in skill and "runtime artifacts" in skill)
+    check("SKILL.md pairs an editable runtime diagram with a PNG preview",
+          "/app/output/graph.svg" in skill and "/app/output/graph.png" in skill)
+
+
+# ---------------------------------------------------------------- R19
+def r19(work):
+    print("[R19] official environment/resources.yaml layout")
+    case = os.path.join(work, "case")
+    env = os.path.join(case, "environment")
+    ref = os.path.join(env, "reference")
+    os.makedirs(ref)
+    jdump({"case_id": "official-layout", "output_contract": {
+        "entities": "nodes", "relations": "edges", "queries": "queries", "evidence": "evidence"}},
+        os.path.join(case, "case.json"))
+    with open(os.path.join(case, "task.md"), "w", encoding="utf-8") as f:
+        f.write("Build an evidence-bound graph from the two declared papers and run three queries.\n")
+    jdump({"sources": [
+        {"source_id": "P1", "role": "primary", "doi": "10.1/p1", "title": "Paper one",
+         "authors": ["A"], "file": "reference/primary-material.json"},
+        {"source_id": "P2", "role": "secondary", "doi": "10.1/p2", "title": "Paper two",
+         "authors": ["B"], "file": "reference/secondary-material.json"}]},
+        os.path.join(case, "corpus-manifest.json"))
+    body1 = "Method A uses Material X in the first paper and reports a directly measured result."
+    body2 = "Method A appears in the second paper but the material and experimental conditions differ."
+    jdump({"paragraphs": [{"source_id": "P1", "paragraph_id": "Par1", "text": body1}]},
+          os.path.join(ref, "primary-material.json"))
+    jdump({"paragraphs": [{"source_id": "P2", "paragraph_id": "Par9", "text": body2}]},
+          os.path.join(ref, "secondary-material.json"))
+    with open(os.path.join(env, "execution-contract.md"), "w", encoding="utf-8") as f:
+        f.write("This execution document is not a research paper and must never become a graph source.\n")
+    jdump({"paragraphs": [{"source_id": "BAD", "paragraph_id": "Bad1",
+                           "text": "This interface example is not a research paper and must not be read."}]},
+          os.path.join(env, "interface-example.json"))
+    with open(os.path.join(env, "resources.yaml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("resources:\n"
+                "  - name: primary-material\n    path: reference/primary-material.json\n"
+                "  - name: secondary-material\n    path: environment/reference/secondary-material.json\n"
+                "  - name: execution-contract\n    path: execution-contract.md\n"
+                "  - name: interface-example\n    path: interface-example.json\n"
+                "  - name: unsafe-example\n    path: ../outside.json\n")
+    bundle_path = os.path.join(work, "bundle.json")
+    r = shx([os.path.join(SCRIPTS, "prepare_case.py"), "--case-dir", case, "--out", bundle_path])
+    bundle = jload(bundle_path) if os.path.exists(bundle_path) else {}
+    paragraphs = bundle.get("paragraphs", [])
+    check("the official resource layout exits successfully", r.returncode == 0,
+          (r.returncode, (r.stderr or "")[-300:]))
+    check("nested declared materials retain two independent papers and JATS ids",
+          {(p.get("source_id"), p.get("paragraph_id")) for p in paragraphs}
+          == {("P1", "Par1"), ("P2", "Par9")}, paragraphs)
+    check("interface and execution resources are not ingested as papers",
+          not any(p.get("source_id") == "BAD" for p in paragraphs)
+          and "BAD" not in {s.get("source_id") for s in bundle.get("sources", [])},
+          bundle.get("sources"))
+    check("case id and original output contract survive environment resolution",
+          bundle.get("case_id") == "official-layout"
+          and set(bundle.get("output_contract", {})) == {"entities", "relations", "queries", "evidence"},
+          bundle.get("output_contract"))
+    check("the selected material paths and manifest are auditable",
+          bundle.get("resource_manifest") == "environment/resources.yaml"
+          and set(bundle.get("declared_materials", [])) == {
+              "environment/reference/primary-material.json",
+              "environment/reference/secondary-material.json"}, bundle.get("declared_materials"))
+    check("an escaping resource path is refused and reported",
+          any("escapes environment" in w for w in bundle.get("warnings", [])), bundle.get("warnings"))
 
 
 CASES = {"R1": r1, "R2": r2, "R3": r3, "R4": r4, "R5": r5, "R6": r6, "R7": r7, "R8": r8,
          "R9": r9, "R10": r10, "R11": r11, "R12": r12, "R13": r13, "R14": r14, "R15": r15,
-         "R16": r16, "R17": r17, "R18": r18}
+         "R16": r16, "R17": r17, "R18": r18, "R19": r19}
 
 
 def main(argv):

@@ -1,12 +1,35 @@
 # Changelog
 
+## 1.4.0 — official resource layout and runtime-only submission
+
+This version follows the explicit runtime contract rather than inferring verifier behavior from the
+opaque standalone `RuntimeError`. It has not yet been submitted or scored.
+
+- `prepare_case.py` reads `environment/resources.yaml`, resolves bundled paths beside the manifest,
+  rejects absolute/parent-escaping paths, keeps primary/secondary source ids and JATS paragraph ids,
+  and excludes interface/execution documents from the scientific corpus.
+- `build_submission.py` creates a runtime-only allowlist package. The source repository still holds
+  tests, benchmarks and the worked example, but none of their prepared outputs are submitted.
+- Submission-resource suffix rules are no longer confused with case-runtime outputs. Explicit
+  `--diagrams` now writes editable diagrams plus a real PNG preview; a requested preview fails loudly
+  if Matplotlib or the graph is unavailable.
+- `SKILL.md` now states dependencies, the resource-manifest entry point and a self-contained marked
+  illustrative example without depending on packaged formal outputs.
+- Windows self-test uses `bash -n` for shell syntax instead of treating missing NTFS execute bits as
+  a Linux archive failure. `build_zip.py` continues to pin shell members to 0755.
+
+Validation: self-test 34/34; regression R1–R19 114/114; independent runtime-package demo succeeded
+with 35 nodes / 34 edges, 6/6 queries and readable SVG+PNG. Package: 17 files, 233,311 bytes; zip
+79,136 bytes, sha256 `d8de9b79f0f420c4df31c17a073becc8688e0ac99a17ba967df9710ae437a793`.
+
 ## 1.3.11 — the package shipped CRLF line endings
 
 Attempt 123184 cleared the format pre-check and reached the Harbor standalone evaluator, which
-came back `RuntimeError` after copying 44 files to `/app/submission`. The defect was in the files
-themselves: this working copy had `core.autocrlf=true`, so every text file was checked out with
+came back `RuntimeError` after copying 44 files to `/app/submission`. A confirmed packaging defect was
+present in those files: this working copy had `core.autocrlf=true`, so every text file was checked out with
 CRLF even though the repository stores LF. On a Linux target that means `bash run.sh` dies on a
-CRLF shebang, and a strict frontmatter reader sees `---\r` where it wants `---`.
+CRLF shebang, and a strict frontmatter reader sees `---\r` where it wants `---`. CRLF alone does not
+explain the later LF attempt's identical `RuntimeError`; that failure remains unresolved.
 
 - `.gitattributes`: `* text=auto eol=lf`, with `.png`/`.zip` marked binary, so a fresh clone on
   Windows cannot reintroduce it.

@@ -17,7 +17,9 @@ attempts stay in the table.
 | 2026-11-28 12:42 | 122188 | pending_review | failed | 0.0 | 预检 | v1.3.7(去 graphml,仍带 `graph.mmd` / `graph.svg`)→ **`outputs/graph.mmd` 不支持**,与预期一致 |
 | 2026-11-28 13:33 | 122318 | pending_review | failed | 0.0 | 预检 | v1.3.8(47 文件,包内确无 mmd/graphml/svg),但答案目录带了 `graph.png` → **`outputs/graph.png` 不支持**。结论:PNG 也被拒 |
 | 2026-11-29 00:26 | 123182 | pending_review | failed | 0.0 | 预检 | v1.3.9,类型全清后改报结构:**`outputs/ 缺少顶层 SKILL.md 文件`**。说明答案目录该放 Skill 本体,不是运行结果 |
-| 2026-11-29 00:29 | 123184 | pending_review | failed | 0.0 | 评测 | 过了格式预检,进 Harbor standalone 评测后 **`RuntimeError`**;根因是包内文件全是 CRLF(Windows 检出 `core.autocrlf=true`),Linux 上 `bash run.sh` 与 frontmatter 解析都会挂。见 CHANGELOG 1.3.11 |
+| 2026-11-29 00:29 | 123184 | pending_review | failed | 0.0 | 评测 | 过了格式预检,进 Harbor standalone 评测后 **`RuntimeError`**;包内文件全是 CRLF。见 CHANGELOG 1.3.11 |
+| 2026-11-29 01:07 | 123234 | pending_review | failed | 0.0 | 评测 | v1.3.11 LF 包仍 `RuntimeError`;当前 API ingress sha `8d72bf81…`,files=44 |
+| 2026-11-29 01:33 | 123256 | pending_review | failed | 0.0 | 评测 | 02:00:31 更新,同一 `RuntimeError`;当前 API 与 123234 **sha 完全相同**,故不是有效的内容对照 |
 
 ## 预检口径 — 十笔失败全部卡在这里(2026-11-28/29 实测)
 
@@ -29,8 +31,9 @@ attempts stay in the table.
  "score_range": [0, 100]}
 ```
 
-即**人工评审**,没有自动打分 worker。此前"worker 打分前沿冻结在 112648"的推断不成立:失败不在
-评分环节,而在沙箱之前的格式预检。原文是
+即评分由人工完成，但提交仍会经过 Harbor standalone 执行 worker。此前"worker 打分前沿冻结在 112648"的
+推断不成立；早期失败多在格式预检，而 123184 / 123234 / 123256 已进入 standalone 执行后报
+`RuntimeError`，两者必须区分。原文是
 
 > 【未进入沙箱评测 · 格式不匹配（不扣次数）】提交格式不匹配（预检未通过）：
 > `outputs/graph.mmd` 属于不支持的文件类型（unsupported Skill resource: graph.mmd）；
@@ -90,5 +93,5 @@ v1.3.8 + v1.3.9 把这条写进了代码与测试:
 - 结构:46 文件 / 1.5 MB / 单文件 ≤ 368 KB / 无软链(上限 50 文件、500 KB、2 MB)。
 - 自检 34 项 + 回归 R1–R18 / 102 项;demo 产物 `status=success`、35 节点 / 34 边、覆盖 1.0、
   9 条合并决策、4 类冲突、6/6 查询。
-- 样例语料两篇真实 OA:P1 `10.3390/polym18202535`,P2 `10.1038/s41467-026-77052-8`(CC BY)。
+- 样例语料两篇真实 OA:P1 `10.3390/polym18202535`,P2 `10.1038/s41467-026-77052-8`(CC BY-NC-ND 4.0)。
   位置一律 JATS 段落 id,不写 PDF 页码。

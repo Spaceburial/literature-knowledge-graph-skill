@@ -53,11 +53,11 @@ decisions, conflicts and queries — it is meant to be readable on its own.
 
 Command 1 writes `out/result.json` (the graded deliverable: `status`, `summary`,
 `evidence_index`, `uncertainty`, `validation`) plus `nodes.csv`, `edges.csv`, `evidence.csv` and
-`graph_report.md` (and `graph.json`). Mermaid, GraphML and SVG are **opt-in local forms**: add
-`--diagrams` to `run.sh all` (or `--mmd` / `--graphml` to `export_graph.py`) and send them to a
-work directory. The submission pre-check accepts only `json/csv/md/txt` in an answer
-directory and fails the attempt on a `.mmd` or `.graphml` before anything is scored. The
-single-query form prints the answer; a whole query file stays in `queries_result.json`, the
+`graph_report.md` (and `graph.json`). Mermaid, GraphML and SVG are opt-in editable diagram forms:
+add `--diagrams` to `run.sh all`, which also requires and writes a real PNG preview. The extension
+pre-check governs the submitted Skill resources, not runtime case artifacts; `/app/output` may hold
+binary PNG/PDF previews. The single-query form prints the answer; a whole query file stays in
+`queries_result.json`, the
 source of truth (`-v` prints every answer).
 
 The same pipeline stage by stage, when you need to inspect the intermediates:
@@ -111,7 +111,9 @@ accepted but flagged weak, and it can never survive a changed number.
 
 One directory, one paper per material file. Paper text is read from the `paragraphs` list of
 `material.json`, `primary-material.json` or `secondary-material.json`, or from any `*.txt`,
-`*.md`, `*.pdf` (needs `pdftotext`) or JATS `*.xml` file in that directory:
+`*.md`, `*.pdf` (needs `pdftotext`) or JATS `*.xml` file in that directory. In the official nested
+layout, `environment/resources.yaml` declares these inputs and each bundled path is resolved relative
+to `environment/`; execution contracts, tool documents and `interface-example.json` are not papers:
 
 ```
 mycase/
@@ -178,13 +180,13 @@ writing an empty graph.
 | `scripts/verify_evidence.py` | the only component allowed to declare a quote verified (exact/normalized/fuzzy/not_found) |
 | `scripts/build_graph.py` | verify evidence, assign ids, merge aliases, log conflicts → `graph.json` |
 | `scripts/query_graph.py` | 7 query types, each returning evidence and an explicit `undetermined` branch |
-| `scripts/export_graph.py` | `nodes.csv`, `edges.csv`, `evidence.csv`, `graph_report.md`; `--mmd` / `--graphml` add the diagram forms for local viewing only |
-| `scripts/render_svg.py` | optional `graph.svg` preview (standard library only, deterministic); local viewing only — the answer directory rejects `.svg` |
+| `scripts/export_graph.py` | `nodes.csv`, `edges.csv`, `evidence.csv`, `graph_report.md`; `--mmd` / `--graphml` add editable runtime diagram forms |
+| `scripts/render_svg.py` | optional editable `graph.svg` (standard library only, deterministic), paired with a PNG preview |
 | `scripts/finalize.py` | `result.json` with every `output_contract` field + honest status + validation |
 | `scripts/add_paper.py` | incremental update: merge a new paper, preserve existing ids, log added/merged/conflicts |
 | `scripts/heuristic_extract.py` | deterministic fallback extractor (baseline, not the quality path) |
 | `scripts/run_all.py` | one-command pipeline for the demo and for fallback runs |
-| `scripts/render_png.py` | optional `graph.png` preview (needs matplotlib; skipped with a message if absent) |
+| `scripts/render_png.py` | requested `graph.png` preview (needs Matplotlib; missing renderer/graph is an error) |
 | `run.sh` | stage dispatcher: `prepare \| build \| query \| export \| finalize \| extract \| test \| verify \| all` (`extract` takes `--bundle`/`--out`; `verify` runs both suites) |
 | `templates/` | fill-in annotation JSON + a per-window extraction prompt |
 | `examples/demo_perovskite/` | a real two-paper worked example (inputs, curated annotations, outputs) |
@@ -204,9 +206,9 @@ bash run.sh all --case-dir /input --work /app/work --out /app/output \
                 --annotations /app/work/annotations.json        # omit to use the heuristic fallback
 ```
 
-`--case-dir` is required: without it the normaliser would search the current directory and could
-ingest unrelated files as a corpus. A failed stage aborts the run instead of writing an empty
-`result.json`.
+In the official runtime, no-argument `bash run.sh all` uses `/input`; elsewhere pass an explicit
+`--case-dir`. The normaliser never scans the Skill package itself as a corpus. A failed stage aborts
+the run instead of writing an empty `result.json`.
 
 `result.json.status` has three values. `success` requires 100 % evidence coverage, ≥3 answered
 queries, evidence bound to ≥2 sources, complete source metadata, a `case_id` and no dropped edges;
@@ -218,7 +220,8 @@ queries file of four may leave one `undetermined` and still be `success`. Read t
 
 ## Requirements
 
-- Python 3.9+ (standard library only; no third-party packages).
+- Python 3.9+; the core JSON/JATS/text graph pipeline uses only the standard library.
+- Optional PNG previews require the preinstalled scientific-Python/Matplotlib environment.
 - No network access is needed at run time.
 - Input formats: JSON paragraph records, JATS XML, Markdown, plain text, and PDF (PDF conversion
   shells out to the external `pdftotext` from Poppler; everything else is pure standard library).
@@ -232,7 +235,7 @@ regression fixture for `tests/selftest.py`:
 | id | paper | DOI | license |
 |---|---|---|---|
 | P1 | Engineering Larger Grains in MAPbI3 Solar Cells via Covalent Organic Framework (COF)-Assisted Crystallization | 10.3390/polym18202535 | CC BY (MDPI) |
-| P2 | Resolving carrier kinetics in perovskite through deep-learning-assisted photoluminescence analysis | 10.1038/s41467-026-77052-8 | CC BY (Springer Nature) |
+| P2 | Resolving carrier kinetics in perovskite through deep-learning-assisted photoluminescence analysis | 10.1038/s41467-026-77052-8 | CC BY-NC-ND 4.0 (Springer Nature) |
 
 The two papers share `Spiro-OMeTAD`, `perovskite`, `PCE`, `passivation` and
 `non-radiative recombination`, but study **different absorbers** (MAPbI3 vs
@@ -248,10 +251,23 @@ conflicts, 6/6 queries answered, `status="success"`.
 ## Testing
 
 ```bash
-bash run.sh verify                       # the gate: 34 self-test + 102 regression checks, exit 0 = pass
+bash run.sh verify                       # development gate: self-test + regression, exit 0 = pass
 bash run.sh test                         # self-test only
-python3 tests/regression/regression.py    # regression only (R1–R18)
+python3 tests/regression/regression.py    # regression only (R1–R19)
 ```
+
+## Build the runtime submission
+
+The source repository retains tests, benchmark scripts, documentation and the worked example. The
+official runtime package deliberately contains only the Skill and resources needed at case runtime;
+it excludes prepared outputs and development-only material. Build into a new or empty directory:
+
+```bash
+python3 ../build_submission.py . ../bohrium/submit_skill_official
+```
+
+The builder checks the constrained frontmatter, UTF-8/LF bytes, file and total size limits, symlinks,
+the GitHub link, and the exact runtime allowlist before writing the package.
 
 ## Version and provenance
 
@@ -271,6 +287,6 @@ https://github.com/Spaceburial/literature-knowledge-graph-skill/tree/main/litera
 ```
 
 `GITHUB_URL.txt` carries that link on its first line and the repository-relative directory
-`literature-knowledge-graph` on its second. The repository is public, and that directory holds
-exactly the files shipped in this submission. `scripts/publish_github.sh` re-publishes the
-current directory when `GITHUB_TOKEN` is set; that script is how this copy was published.
+`literature-knowledge-graph` on its second. The repository is public. Its source directory contains
+the runtime Skill plus development assets; `build_submission.py` selects the reviewed runtime subset.
+`scripts/publish_github.sh` re-publishes the current directory when `GITHUB_TOKEN` is set.

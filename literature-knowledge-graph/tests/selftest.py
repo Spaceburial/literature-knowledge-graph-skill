@@ -218,7 +218,20 @@ def packaging_tests():
             if name.endswith(".sh") and not mode & 0o111:
                 not_exec.append(rel)
     check("every file is readable by another account (mode 644, not 600)", not unreadable, unreadable)
-    check("shell entry points are executable", not not_exec, not_exec)
+    if os.name == "nt":
+        # Native Windows reports no Unix execute bits on NTFS. Test something real instead:
+        # Bash must parse both entry points; build_zip.py supplies 0755 in the Linux archive.
+        shell_files = ["run.sh", "scripts/publish_github.sh"]
+        bad_syntax = []
+        for rel in shell_files:
+            r = subprocess.run(["bash", "-n", os.path.join(ROOT, rel)],
+                               capture_output=True, text=True, timeout=30)
+            if r.returncode != 0:
+                bad_syntax.append((rel, (r.stderr or r.stdout)[-200:]))
+        check("shell entry points parse on Windows; archive supplies Unix execute bits",
+              not bad_syntax, bad_syntax)
+    else:
+        check("shell entry points are executable", not not_exec, not_exec)
     check("no symlinks in the package", not links, links)
     # The platform pre-check that gates a submission accepts only types it can render. Measured
     # from the execLog of rejected attempts: `.mmd`, `.graphml`, `.jsonl`, `.tsv`, `.log`, `.ps1`
@@ -272,8 +285,8 @@ def packaging_tests():
               (r.returncode, (r.stderr or r.stdout)[-400:]))
         produced = sorted({os.path.splitext(n)[1].lower() for n in os.listdir(outdir)}) \
             if os.path.isdir(outdir) else []
-        check("a run's output directory holds only accepted file types",
-              bool(produced) and set(produced) <= {"", ".json", ".csv", ".md", ".txt", ".png", ".pdf"},
+        check("a default run's output directory stays JSON/CSV/Markdown",
+              bool(produced) and set(produced) <= {"", ".json", ".csv", ".md", ".txt"},
               produced)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

@@ -4,8 +4,8 @@
 render_png.py — optional rendered preview of the graph (PNG), so a diagram deliverable can be
 inspected without a Mermaid/GraphML viewer.
 
-Uses matplotlib only (no networkx). If matplotlib is unavailable, it prints a warning and
-exits 0: the pipeline must not fail because a preview could not be drawn.
+Uses matplotlib only (no networkx). This script runs only when a preview was explicitly requested;
+an unavailable renderer or missing graph is therefore an error, never a silent missing artifact.
 
 Layout: one column per provenance group — primary-only (left), shared (middle), secondary-only
 (right) — which makes cross-paper alignment and non-merged samples visible at a glance.
@@ -45,11 +45,11 @@ def main():
         import matplotlib.pyplot as plt
         import matplotlib.patches as mpatches
     except Exception as e:  # noqa: BLE001
-        print(f"[render_png] matplotlib unavailable ({e}); skipping PNG preview.")
-        return 0
+        sys.stderr.write(f"FATAL: matplotlib is required for the requested PNG preview: {e}\n")
+        return 2
     if not os.path.exists(args.graph):
-        print(f"[render_png] no graph at {args.graph}; skipping.")
-        return 0
+        sys.stderr.write(f"FATAL: graph not found for the requested PNG preview: {args.graph}\n")
+        return 2
     g = json.load(open(args.graph, encoding="utf-8"))
     nodes = g.get("nodes", [])
     if not nodes:

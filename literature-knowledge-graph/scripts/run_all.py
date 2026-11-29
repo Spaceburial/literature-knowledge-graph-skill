@@ -47,11 +47,10 @@ def main():
     ap.add_argument("--no-heuristic", action="store_true")
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--diagrams", action="store_true",
-                    help="also write graph.mmd / graph.graphml / graph.svg for local viewing "
-                         "(never into a challenge answer directory: the pre-check rejects them)")
+                    help="write editable graph.mmd / graph.graphml / graph.svg plus a PNG preview "
+                         "under the selected runtime output directory")
     ap.add_argument("--png", action="store_true",
-                    help="also write graph.png when matplotlib is available (same restriction: "
-                         "the pre-check rejects .png in an answer directory)")
+                    help="write a real graph.png preview; failure is reported when explicitly requested")
     args = ap.parse_args()
 
     if not args.case_dir:
@@ -64,9 +63,8 @@ def main():
         else:
             sys.stderr.write(
                 "FATAL: --case-dir is required when /input is empty.\n"
-                "  Example: bash run.sh all --case-dir examples/demo_perovskite/input \\\n"
-                "           --annotations examples/demo_perovskite/annotations.example.json \\\n"
-                "           --work work --out out\n"
+                "  Official runtime: bash run.sh all --case-dir /input \\\n"
+                "           --work /app/work --out /app/output\n"
                 "  Defaults are /input, /app/work and /app/output (the challenge runtime); elsewhere\n"
                 "  pass --case-dir, --work and --out explicitly.\n")
             sys.exit(2)
@@ -102,16 +100,16 @@ def main():
     if args.diagrams:
         export_args += ["--mmd", "--graphml"]
     must(run(export_args, "Stage 5 export_graph"), "Stage 5 export_graph")
-    # Diagram formats are opt-in. The challenge pre-check rejects .mmd/.graphml/.svg in an answer
-    # directory (observed: attempts 113476 and 114113 failed before scoring), and the contract asks
-    # for a PNG preview, which is produced below and is accepted.
+    # The extension gate applies to submitted Skill resources, not to case-runtime artifacts.
+    # When editable diagrams are requested, the official contract requires a real PNG/PDF preview.
     if args.diagrams:
         must(run([PY, os.path.join(HERE, "render_svg.py"), "--graph", graph,
                   "--out", os.path.join(args.out, "graph.svg")], "Stage 5b render_svg"),
              "Stage 5b render_svg")
     if args.diagrams or args.png:
-        run([PY, os.path.join(HERE, "render_png.py"), "--graph", graph,
-             "--out", os.path.join(args.out, "graph.png")], "Stage 5c render_png (optional)")
+        must(run([PY, os.path.join(HERE, "render_png.py"), "--graph", graph,
+                  "--out", os.path.join(args.out, "graph.png")], "Stage 5c render_png"),
+             "Stage 5c render_png")
     must(run([PY, os.path.join(HERE, "finalize.py"), "--bundle", bundle, "--graph", graph,
               "--queries", qres, "--out", os.path.join(args.out, "result.json"), "--outdir", args.out],
              "Stage 6 finalize"), "Stage 6 finalize")

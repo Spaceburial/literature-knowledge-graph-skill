@@ -3,9 +3,10 @@
 | Requirement (challenge rubric) | Where it is satisfied | How to verify |
 |---|---|---|
 | Skill body `SKILL.md` with purpose, applicability, invocation, I/O, error handling | `SKILL.md` | read sections "When to use / not use", "Procedure", "Error handling" |
-| Runnable scripts and resources, with versions/paths/conditions | `scripts/`, `run.sh`, `README.md` §Requirements; Python 3.9+, stdlib only | `python tests/selftest.py` |
+| Runnable scripts and resources, with versions/paths/conditions | `scripts/`, `run.sh`, `SKILL.md` §Runtime and dependencies; core Python 3.9+ stdlib, optional PDF/PNG tools declared | `python tests/selftest.py` |
 | Usage and method documentation | `docs/METHOD.md`, `docs/LIMITATIONS.md`, `README.md` | — |
-| Minimal call example (marked as example) | `SKILL.md` §Minimal example; `examples/demo_perovskite/` (input, annotations, output) | run the three commands in that section |
+| Minimal call example (marked as example) | self-contained `SKILL.md` §Minimal example; full development-only `examples/demo_perovskite/` stays in source | run the command against an actual external case directory |
+| Official `environment/resources.yaml` entry point | `prepare_case.py` resolves declared materials relative to `environment/`, rejects path escapes, excludes interface/tool documents | `python3 tests/regression/regression.py R19` |
 | Structured per-case result with input id, main result, evidence, status, uncertainty | `scripts/finalize.py` → `/app/output/result.json` (`case_id`, `status`, `summary`, `evidence_index`, `uncertainty`, `validation`) | `jq .status /app/output/result.json` |
 | Quote integrity under a single edited digit | `verify_evidence.py` numeric guard: numbers in a quote must equal those of the matched window | `python3 tests/regression/regression.py R8` |
 | Evidence: page/paragraph/figure/field location, unreported and uncertain items | `evidence.csv`, `result.json.evidence_index`, `uncertainty[]` | all rows carry `source_id`,`paragraph_id`,`quote`,`match` |
@@ -22,6 +23,8 @@
 | Failures are loud, never silent | empty corpus, missing annotations, node-less annotations, missing query file each exit non-zero with a route forward; `run_all` aborts on a failed stage | `python3 tests/regression/regression.py R7 R9` |
 | Measured gain (two conditions, same input, 3 repeats) | `bench/run_ab.py` + `bench/metrics.py` → `docs/GAIN.md` | `python3 bench/run_ab.py ab --case-dir examples/demo_perovskite/input --annotations examples/demo_perovskite/annotations.example.json --queries examples/demo_perovskite/queries.example.json --repeats 3 --out $WORK/ab` |
 | Budget guard against 64 requests / 900 s | `prepare_case.py --max-paragraphs/--max-chars` → `finalize.py` partial + reason; threshold derivation in `docs/BUDGET.md` | `python3 bench/run_ab.py budget --case-dir examples/demo_perovskite/input` |
+| Runtime-only package; no prepared answers/formal outputs | `build_submission.py` allowlist: 17 files; excludes `examples/`, `tests/`, `bench/`, `docs/`, README and prepared `result.json` | build into a new directory; inspect builder JSON and zip bytes |
+| Runtime binary previews | `--diagrams`/`--png` writes real preview under `/app/output`; submission suffix rules are not applied to runtime artifacts | `python3 tests/regression/regression.py R18`; open generated PNG |
 | GitHub public link (bonus 5) | `GITHUB_URL.txt` — first line `https://github.com/Spaceburial/literature-knowledge-graph-skill/tree/main/literature-knowledge-graph`, second line `literature-knowledge-graph`; the same directory is published in that public repository | open the link in a logged-out browser, or `curl -s https://api.github.com/repos/Spaceburial/literature-knowledge-graph-skill` → `"visibility": "public"` |
 
 ## Honest limits of this submission
@@ -36,5 +39,6 @@
   context. The reader was a fresh session of the same model family, not a human panel; it is a
   lower bound on real friction, and both rounds found failures a reader cannot see from the docs
   alone (a stale default path, a merge log that hid applied decisions).
-- The public repository holds exactly this directory; anonymous access to the link was checked at
-  submission time, and the 5-point bonus depends on it staying open.
+- The public repository holds the source directory and development assets; the runtime submission
+  is the reviewed allowlist produced by `build_submission.py`. Anonymous access must be rechecked after
+  this version is pushed, and the 5-point bonus depends on it staying open.

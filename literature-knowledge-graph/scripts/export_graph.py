@@ -9,13 +9,14 @@ Writes under --outdir by default:
   evidence.csv     one row per (node|edge, source, paragraph, quote, match level)
   graph_report.md  readable summary with merge/conflict/uncertainty sections
 
-Optional, off by default because a challenge answer directory rejects these types:
+Optional editable runtime diagram forms, off by default because the default deliverable is
+JSON/CSV/Markdown:
   --mmd            graph.mmd      Mermaid flowchart (view on GitHub / in an editor)
   --graphml        graph.graphml  GraphML for Gephi / NetworkX / Cytoscape
 
-The platform pre-check that gates this challenge accepts json/csv/md/txt/png in `outputs/`
-and `results/`; a `.mmd` or `.graphml` there fails the run before anything is scored
-(observed on attempts 113476 and 114113). Generate them in a local work directory instead.
+The platform extension pre-check governs submitted Skill resources, not case-runtime artifacts.
+When these editable forms are delivered, run_all.py also requires a real PNG preview under the
+selected output directory, following the official runtime contract.
 
 All formats are plain text and deterministic, so diffs between runs are meaningful.
 """
@@ -169,9 +170,9 @@ def main():
     ap.add_argument("--queries", default="/app/work/queries_result.json")
     ap.add_argument("--outdir", default="/app/output")
     ap.add_argument("--mmd", action="store_true",
-                    help="also write graph.mmd (local viewing only: an answer directory rejects it)")
+                    help="also write editable graph.mmd; pair it with a PNG preview at runtime")
     ap.add_argument("--graphml", action="store_true",
-                    help="also write graph.graphml (local viewing only: an answer directory rejects it)")
+                    help="also write editable graph.graphml; pair it with a PNG preview at runtime")
     args = ap.parse_args()
 
     with open(args.graph, "r", encoding="utf-8") as f:

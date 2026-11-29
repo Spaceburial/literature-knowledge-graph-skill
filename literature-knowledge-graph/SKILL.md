@@ -17,11 +17,13 @@ Given a case directory with papers and a task, it writes:
 | `/app/work/queries_result.json` | ≥3 executed queries with evidence |
 | `/app/output/result.json` | deliverable: `case_id` + all `output_contract` fields + status/uncertainty |
 | `/app/output/graph.json`, `nodes.csv`, `edges.csv`, `evidence.csv`, `graph_report.md` | exports and readable report |
+| `/app/output/graph.svg` + `graph.png` | optional editable diagram and its real rendered preview |
 
-The answer directory holds only `json`, `csv`, `md`, `txt`. Mermaid, SVG, GraphML **and PNG** are
-*optional local* forms: `--diagrams` (or `--mmd` / `--graphml` on `export_graph.py`) and `--png`
-write them into a work directory, never into `/app/output` — the submission pre-check rejects those
-types before anything is scored (observed: `.mmd`, `.graphml`, `.png`).
+The **submitted Skill package** contains only UTF-8 text resources accepted by the platform's
+submission pre-check. That restriction does not apply to case-runtime artifacts: `/app/output` may
+contain binary PNG/PDF files. If an editable diagram is delivered, also render its PNG or PDF preview
+under `/app/output`; do not claim a preview that was not produced. Mermaid, GraphML, SVG and PNG are
+opt-in because they are unnecessary for the default JSON/CSV/Markdown deliverable.
 
 All commands below use `$SKILL_DIR` = the directory that contains this `SKILL.md`
 (the evaluator installs it at `/skills/weekly-skill`). Set it once per shell:
@@ -36,6 +38,20 @@ not its mode. Every script also runs standalone as `python3 $SKILL_DIR/scripts/<
 
 The skill is **topic-agnostic**. It does not assume any domain label; it reads the actual files.
 It never invents a quote, a number, a page, or a DOI.
+
+## Runtime and dependencies
+
+- Python 3.9+ and Bash. JSON, JATS XML, Markdown and plain-text processing use only the Python
+  standard library; no network access or package installation is required.
+- PDF input requires the declared `pdftotext`/PDF text tool on `PATH` (Poppler), with `pypdf` as an
+  already-installed fallback. If neither is available, preserve an honest `partial` result and name
+  the unreadable paper; do not invent text or install software silently.
+- PNG preview generation requires the preinstalled scientific-Python environment with Matplotlib.
+  The default pipeline does not require Matplotlib. An explicitly requested preview must either be
+  written or reported as failed.
+- If `environment/resources.yaml` is present, it is the resource entry point. Bundled paths are
+  relative to its `environment/` directory; preinstalled runtime paths describe the pinned image.
+  Use the declared inputs and tools rather than assuming labels or searching unrelated files.
 
 ## When to use / not use
 
@@ -59,13 +75,17 @@ correctness. It records what the text says and where; it does not adjudicate tru
 1. `ls /input` and read `/input/task.md` in full.
 2. Read `/input/case.json`: note `case_id` and every key of `output_contract`. Your `result.json`
    must contain those keys (the script maps them; see Step 5).
-3. Read `/input/corpus-manifest.json`: record each paper's `source_id`, `doi`, `title`, `authors`,
-   `license`. **Metadata belongs only to the paper that declares it.** Never copy paper A's
-   DOI/title onto paper B.
-4. Count the material files. At least two independent papers are expected
+3. If `/input/environment/resources.yaml` exists, read it before opening materials. Resolve each
+   bundled `path` relative to `/input/environment/`; never follow `..` or an absolute path. Distinguish
+   scientific inputs from execution/tool documents. `prepare_case.py` performs this resolution and
+   records the selected material files in `case_bundle.json.declared_materials`.
+4. Read `corpus-manifest.json` from the case root or the declared environment resources: record each
+   paper's `source_id`, `doi`, `title`, `authors`, `license`. **Metadata belongs only to the paper
+   that declares it.** Never copy paper A's DOI/title onto paper B.
+5. Count the material files. At least two independent papers are expected
    (`primary-material.json`, `secondary-material.json`, optionally an aggregate `material.json`).
    If one is missing or unreadable, say so in `uncertainty` — do not fabricate a second paper.
-5. Open enough paragraphs to know the topic, the methods, the metrics and the claims. Read at
+6. Open enough paragraphs to know the topic, the methods, the metrics and the claims. Read at
    least the abstract, results and conclusions of each paper before extracting.
 
 ### Step 1 — Normalise inputs
@@ -180,7 +200,8 @@ python3 $SKILL_DIR/scripts/query_graph.py  --graph /app/work/graph.json \
        --out /app/work/queries_result.json
 python3 $SKILL_DIR/scripts/export_graph.py --graph /app/work/graph.json \
        --queries /app/work/queries_result.json --outdir /app/output
-python3 $SKILL_DIR/scripts/render_svg.py --graph /app/work/graph.json --out /app/work/graph.svg  # optional local diagram
+# Optional: if an editable diagram is delivered, retain both it and its real preview in /app/output.
+python3 $SKILL_DIR/scripts/render_svg.py --graph /app/work/graph.json --out /app/output/graph.svg
 python3 $SKILL_DIR/scripts/render_png.py --graph /app/work/graph.json --out /app/output/graph.png
 python3 $SKILL_DIR/scripts/finalize.py     --bundle /app/work/case_bundle.json \
        --graph /app/work/graph.json --queries /app/work/queries_result.json \
@@ -276,48 +297,49 @@ summary, the 3+ query results and the uncertainty items.
 
 ## Self-check before finishing
 
-1. `python3 $SKILL_DIR/tests/regression/regression.py` passes: fourteen cases covering the full run,
-   a single paper with no `case.json`, an altered quote, same-label different objects, missing
-   paragraph ids, budget truncation, the silent-failure gates (empty corpus, missing annotations,
-   missing query file each exit non-zero), a single edited digit inside a quote, the rule
-   that a graph with no verified evidence, or a failed validation check, is never `success`, that
-   every produced artifact satisfies `schema/graph.schema.json`, and that a formatting-only rewrite
-   of a quote is accepted while a changed number is not.
-2. `python3 $SKILL_DIR/tests/selftest.py` passes (checks schema, evidence, merge, query).
-3. `result.json.validation.checks` are all `true`.
-4. Every `output_contract` key is present in `result.json` (see `output_contract_mapping`).
-5. `evidence.csv` rows all have non-empty `quote` and a `match` in {exact, normalized, fuzzy}.
-6. `result.json.status` is `partial` or better, and every `status_reasons` entry is one you can
-   defend from the material (budget truncation, dropped endpoints, a paper that failed to parse).
-7. If you need a measured statement about quality, run `bench/run_ab.py` rather than asserting one;
-   `docs/GAIN.md` shows the shape and the claim limit.
-6. `uncertainty` names every unreported value and every undetermined relation you met.
+1. `result.json.validation.checks` are all `true`.
+2. Every `output_contract` key is present in `result.json` (see `output_contract_mapping`).
+3. `evidence.csv` rows all have non-empty `quote` and a `match` in {exact, normalized, fuzzy}.
+4. `result.json.status` is `partial` or better, and every `status_reasons` entry is defensible from
+   the material (budget truncation, dropped endpoints, a paper that failed to parse).
+5. At least three queries were actually executed and their results carry evidence or an explicit
+   `undetermined` reason.
+6. `uncertainty` names every unreported value and undetermined relation encountered.
+7. If an editable diagram was produced, open its PNG/PDF preview and confirm that it exists and is
+   readable. If no diagram was requested, no preview is required.
+8. Development tests and the full worked example remain in the source repository, not in the
+   runtime submission. Do not treat their example outputs as answers to an official case.
 
 ## Minimal example (illustrative, not a graded answer)
 
-Input: two paragraphs, one per paper, both mentioning a shared HTL and different absorbers.
+Input layout: `/input/case.json` declares `case_id="illustrative-case"` and an `output_contract`;
+`/input/environment/resources.yaml` declares `primary-material.json` and `secondary-material.json`.
+Each material file contains paragraph records with `source_id`, `paragraph_id` and original `text`.
+The following is an interface example only; it is not a formal case or a prepared answer.
 
 ```bash
-WORK="${WORK:-/tmp/lkg-work}"; mkdir -p "$WORK"      # any writable directory
-python3 $SKILL_DIR/scripts/prepare_case.py --case-dir $SKILL_DIR/examples/demo_perovskite/input \
-       --out "$WORK/case_bundle.json"
-python3 $SKILL_DIR/scripts/build_graph.py --bundle "$WORK/case_bundle.json" \
-       --annotations $SKILL_DIR/examples/demo_perovskite/annotations.example.json --out "$WORK/graph.json"
-python3 $SKILL_DIR/scripts/query_graph.py --graph "$WORK/graph.json" \
-       --queries $SKILL_DIR/examples/demo_perovskite/queries.example.json --out "$WORK/q.json"
+export SKILL_DIR="${SKILL_DIR:-/skills/weekly-skill}"
+bash "$SKILL_DIR/run.sh" all --case-dir /input --work /app/work --out /app/output
 ```
 
-Abridged output (`$SKILL_DIR/examples/demo_perovskite/output/result.json` is the full worked example):
-`status="success"`, 35 nodes, 34 edges, 100% evidenced, 9 merge decisions (5 merged, 4 kept
-separate), 4 recorded cross-paper conflicts, 6/6 queries answered. One query answer:
+For the quality path, write `/app/work/annotations.json` from the actual paragraphs after the
+heuristic draft, then rerun with `--annotations /app/work/annotations.json --no-heuristic`.
+The command writes `/app/output/result.json`, `graph.json`, `nodes.csv`, `edges.csv`,
+`evidence.csv` and `graph_report.md`. An abridged illustrative result has this shape:
 
+```json
+{
+  "case_id": "illustrative-case",
+  "status": "partial",
+  "entities": [{"id": "N0001", "label": "example entity", "type": "other"}],
+  "relations": [],
+  "queries": [{"qid": "Q1", "status": "undetermined", "reason": "not enough example material"}],
+  "uncertainty": [{"kind": "illustrative_example", "detail": "shape demonstration only"}]
+}
 ```
-Q5 metric_compare "power conversion efficiency"
-  P1/d0063 14.7%, 20.78%, 41.36%  (MAPbI3, DMTH-COF device)
-  P1/d0056 15.88%, 18.88%, 76.46%, 20.78%
-  P2/Par31 (no numeric value; PCE shown only as a 15-device box plot)
-  note: values are per source/paragraph and are NOT aggregated
-```
+
+The official run must instead contain the actual extracted nodes/edges, all contract fields,
+source-bound evidence, at least three executed queries, honest status, and change/conflict records.
 
 ## Limitations
 

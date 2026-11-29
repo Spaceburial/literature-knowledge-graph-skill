@@ -3,10 +3,9 @@
 """
 render_svg.py — draw a preview of the graph with no third-party import.
 
-Why: the deliverable asks for a rendered preview of the diagram next to the data files, and
-matplotlib is not guaranteed to be installed in the evaluation image. An SVG needs nothing but the
-standard library, is text (so it survives the text-only packaging rule), and stays deterministic:
-the same graph.json produces the same bytes, which is what makes it diffable.
+Why: the graph can optionally be delivered as an editable SVG next to the data files. The SVG
+writer needs only the standard library and stays deterministic: the same graph.json produces the
+same bytes. At case runtime, pair this editable diagram with the real PNG preview from render_png.py.
 
 The layout is schematic, not a claim about the science: nodes are parked on a grid by type in id
 order, and the drawing is meant for a human scanning for shape and density. Every id, label and
