@@ -70,6 +70,10 @@ def main():
     github = payloads["GITHUB_URL.txt"].decode("utf-8").splitlines()
     if not github or not github[0].startswith("https://github.com/"):
         fail("GITHUB_URL.txt first line must be an HTTPS GitHub URL")
+    if len(github) > 1 and github[1].strip():
+        declared_work = github[1].strip().replace("\\", "/")
+        if declared_work not in payloads:
+            fail(f"GITHUB_URL.txt second line must name an existing submitted file: {declared_work}")
     if any(Path(rel).name == "result.json" for rel in relatives):
         fail("prepared result.json must not be included in the Skill package")
 

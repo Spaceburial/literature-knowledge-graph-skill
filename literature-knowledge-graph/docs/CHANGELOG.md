@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.5.0 — concise Skill execution path
+
+Controlled platform diagnostics isolated the standalone failure to the verbose Skill instructions,
+not to the bundled scripts/resources or the submission route: the one-file minimal Skill scored 49.6667
+(attempt 123950), and the same concise instructions with all runtime scripts/resources scored 66
+(attempt 124253). Attempts 123526, 123732 and 124190 with the verbose instructions ended in the same
+standalone `RuntimeError`.
+
+- Rewrote `SKILL.md` around the concise diagnostic path while retaining actual script invocation,
+  resource resolution, evidence rules, query requirements, incremental update, output-contract mapping,
+  budget handling and optional rendered previews.
+- Removed the unnecessary second line from `GITHUB_URL.txt`. It named a repository-relative directory,
+  not an existing file in the submission root. The builder now rejects any second-line path absent from
+  the package. This file is stripped before standalone ingress, so this correction alone was not a valid
+  verifier-content experiment.
+- Validation: self-test 34/34; R18/R19 12/12; independent package demo retains 35 nodes / 34 edges,
+  6/6 queries and 100% evidence coverage. The revised full package is pending its own platform result.
+
 ## 1.4.0 — official resource layout and runtime-only submission
 
 This version follows the explicit runtime contract rather than inferring verifier behavior from the

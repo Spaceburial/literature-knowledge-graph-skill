@@ -25,7 +25,7 @@
 | Budget guard against 64 requests / 900 s | `prepare_case.py --max-paragraphs/--max-chars` → `finalize.py` partial + reason; threshold derivation in `docs/BUDGET.md` | `python3 bench/run_ab.py budget --case-dir examples/demo_perovskite/input` |
 | Runtime-only package; no prepared answers/formal outputs | `build_submission.py` allowlist: 17 files; excludes `examples/`, `tests/`, `bench/`, `docs/`, README and prepared `result.json` | build into a new directory; inspect builder JSON and zip bytes |
 | Runtime binary previews | `--diagrams`/`--png` writes real preview under `/app/output`; submission suffix rules are not applied to runtime artifacts | `python3 tests/regression/regression.py R18`; open generated PNG |
-| GitHub public link (bonus 5) | `GITHUB_URL.txt` — first line `https://github.com/Spaceburial/literature-knowledge-graph-skill/tree/main/literature-knowledge-graph`, second line `literature-knowledge-graph`; the same directory is published in that public repository | open the link in a logged-out browser, or `curl -s https://api.github.com/repos/Spaceburial/literature-knowledge-graph-skill` → `"visibility": "public"` |
+| GitHub public link (bonus 5) | `GITHUB_URL.txt` — first line `https://github.com/Spaceburial/literature-knowledge-graph-skill/tree/main/literature-knowledge-graph`; no second-line path is needed with top-level `SKILL.md`, and any optional second line must name an existing submitted file | open the link in a logged-out browser, or `curl -s https://api.github.com/repos/Spaceburial/literature-knowledge-graph-skill` → `"visibility": "public"` |
 
 ## Honest limits of this submission
 

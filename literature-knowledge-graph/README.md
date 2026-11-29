@@ -286,7 +286,8 @@ This work is published at
 https://github.com/Spaceburial/literature-knowledge-graph-skill/tree/main/literature-knowledge-graph
 ```
 
-`GITHUB_URL.txt` carries that link on its first line and the repository-relative directory
-`literature-knowledge-graph` on its second. The repository is public. Its source directory contains
-the runtime Skill plus development assets; `build_submission.py` selects the reviewed runtime subset.
+`GITHUB_URL.txt` carries that link on its first line. No second-line local path is needed because the
+runtime package has top-level `SKILL.md`; if a second line is supplied, it must name an existing file in
+the submission itself. The repository is public. Its source directory contains the runtime Skill plus
+development assets; `build_submission.py` selects the reviewed runtime subset.
 `scripts/publish_github.sh` re-publishes the current directory when `GITHUB_TOKEN` is set.

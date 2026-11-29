@@ -1,2 +1,1 @@
 https://github.com/Spaceburial/literature-knowledge-graph-skill/tree/main/literature-knowledge-graph
-literature-knowledge-graph
