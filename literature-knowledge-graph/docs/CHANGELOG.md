@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.3 — single normalizer invocation
+
+Adds exactly one automation step to the scored 77 baseline: call `prepare_case.py` once through the
+platform-guaranteed absolute path `/skills/weekly-skill`, then continue with Agent-led reading and extraction.
+It does not invoke the heuristic/build/finalize chain and does not rely on shell-variable persistence. A helper
+failure must be recorded separately and followed by manual continuation rather than a retry loop.
+
+- Validation: self-test 34/34; R18/R19 12/12; 17 files, 214,352 bytes. Platform result pending.
+
 ## 1.5.2 — minimal scored-baseline instructions with GitHub link
 
 Returns to the 16-line instruction path that scored 66 in attempt 124253, with only the formal Skill name,
@@ -7,7 +16,9 @@ a one-line public GitHub link, explicit separation of missing/undetermined/runti
 runtime-preview boundary. The aim is to reduce instruction overhead under the 64-request/900-second budget
 and test the GitHub bonus without reintroducing mandatory helper execution.
 
-- Validation: self-test 34/34; R18/R19 12/12; 17 files, 213,991 bytes. Platform result pending.
+- Validation: self-test 34/34; R18/R19 12/12; 17 files, 213,991 bytes.
+- Platform result: attempt 124814 completed and scored **77** (final at 2026-11-29T07:38:49Z), the new best.
+  Source commit `30b6dd4` is the rollback point for this scored version.
 
 ## 1.5.1 — instruction-only controlled version
 
