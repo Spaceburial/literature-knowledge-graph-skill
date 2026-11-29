@@ -2,11 +2,10 @@
 
 ## 1.5.0 — concise Skill execution path
 
-Controlled platform diagnostics isolated the standalone failure to the verbose Skill instructions,
-not to the bundled scripts/resources or the submission route: the one-file minimal Skill scored 49.6667
-(attempt 123950), and the same concise instructions with all runtime scripts/resources scored 66
-(attempt 124253). Attempts 123526, 123732 and 124190 with the verbose instructions ended in the same
-standalone `RuntimeError`.
+Controlled platform diagnostics established that the account, trace and `scimaster` submission route can
+produce scores: the one-file minimal Skill scored 49.6667 (attempt 123950), and the same concise
+instructions with all runtime scripts/resources scored 66 (attempt 124253). Full-workflow attempts
+123526, 123732, 124190 and 124396 ended in the same standalone `RuntimeError`.
 
 - Rewrote `SKILL.md` around the concise diagnostic path while retaining actual script invocation,
   resource resolution, evidence rules, query requirements, incremental update, output-contract mapping,
@@ -16,14 +15,18 @@ standalone `RuntimeError`.
   the package. This file is stripped before standalone ingress, so this correction alone was not a valid
   verifier-content experiment.
 - Validation: self-test 34/34; R18/R19 12/12; independent package demo retains 35 nodes / 34 edges,
-  6/6 queries and 100% evidence coverage. The revised full package is pending its own platform result.
+  6/6 queries and 100% evidence coverage.
+- Platform result: attempt 124396 failed with the same standalone `RuntimeError` under new ingress hash
+  `36a3077243446bab6933ffa16505bcb7b7699adee16b4278b5df167883a842c8`. Therefore instruction length is
+  not established as the root cause. The best valid score remains 66 from attempt 124253; no further
+  blind rewrite is justified without case-level logs.
 
 ## 1.4.0 — official resource layout and runtime-only submission
 
 This version follows the explicit runtime contract rather than inferring verifier behavior from the
-opaque standalone `RuntimeError`. It was submitted as attempt 123526; the first status check showed
-`queued` (queue position 584), and a subsequent check showed `evaluating`. No evaluation result or
-score is claimed yet.
+opaque standalone `RuntimeError`. Attempt 123526 failed at 2026-11-29T03:51:10Z and direct-resubmission
+attempt 123732 failed at 2026-11-29T04:14:12Z; neither received a score. Both exposed the same ingress
+hash and the generic standalone error.
 
 - `prepare_case.py` reads `environment/resources.yaml`, resolves bundled paths beside the manifest,
   rejects absolute/parent-escaping paths, keeps primary/secondary source ids and JATS paragraph ids,

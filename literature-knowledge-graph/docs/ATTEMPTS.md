@@ -20,7 +20,12 @@ attempts stay in the table.
 | 2026-11-29 00:29 | 123184 | pending_review | failed | 0.0 | 评测 | 过了格式预检,进 Harbor standalone 评测后 **`RuntimeError`**;包内文件全是 CRLF。见 CHANGELOG 1.3.11 |
 | 2026-11-29 01:07 | 123234 | pending_review | failed | 0.0 | 评测 | v1.3.11 LF 包仍 `RuntimeError`;当前 API ingress sha `8d72bf81…`,files=44 |
 | 2026-11-29 01:33 | 123256 | pending_review | failed | 0.0 | 评测 | 02:00:31 更新,同一 `RuntimeError`;当前 API 与 123234 **sha 完全相同**,故不是有效的内容对照 |
-| 2026-11-29 03:28 | 123526 | submitted | evaluating | 0.0 | received | v1.4.0 最小运行包;首次 raw-messages bundle 缺 `native_trace/` 被拒,改用同一脱敏 JSONL 的 `--trace` 入口后补传同一 attempt 成功;job 96932,bundle sha `26e150ff…`;首次 queued(584),随后 evaluating,尚无结果 |
+| 2026-11-29 03:28 | 123526 | pending_review | failed | null | 评测 | 03:51:10 失败；v1.4.0，17 文件；修复 native trace 后 job 96932；bundle sha `26e150ff…`；standalone `RuntimeError`，ingress `67da5d9b…` |
+| 2026-11-29 03:54 | 123732 | pending_review | failed | null | 评测 | 04:14:12 失败；直接 outputs+trace，harness=`scimaster`，job 97113；同一 ingress `67da5d9b…`，排除 harness 元数据解释 |
+| 2026-11-29 04:17 | 123950 | scored | completed | **49.6667** | final | 04:42:15 出分；单文件最小诊断 Skill，job 97205；证明账户、平台与 trace 路线可评分 |
+| 2026-11-29 04:45 | 124190 | pending_review | failed | null | 评测 | 05:06:04 失败；只改 `GITHUB_URL.txt`，该文件被剥离，ingress 仍为 `67da5d9b…`；不是 verifier 内容对照 |
+| 2026-11-29 05:07 | 124253 | scored | completed | **66** | final | 05:31:04 出分；精简诊断 SKILL + 全部 15 个运行资源，job 97381；当前最佳有效成绩 |
+| 2026-11-29 05:34 | 124396 | pending_review | failed | null | 评测 | 06:00:43 失败；v1.5.0 精简正式 SKILL + 完整流程，job 97499；新 ingress `36a30772…`，仍 `RuntimeError` |
 
 ## 预检口径 — 十笔失败全部卡在这里(2026-11-28/29 实测)
 
@@ -48,11 +53,11 @@ attempts stay in the table.
   一种被拒的类型,就多浪费一轮 1.5–3 h。
 - **被拒就什么都看不到。** 预检失败不进沙箱,评审拿不到任何产物与轨迹,分数没有意义。
 
-答案目录要交的是 **Skill 本体**:顶层必须有 `SKILL.md`,连同 `scripts/`、`docs/`、`schema/` 等
+答案目录要交的是 **Skill 本体**：顶层必须有 `SKILL.md`，连同 `scripts/`、`docs/`、`schema/` 等
 (`--outputs` 指到 Skill 目录本身)。文件类型限文本与代码:`md / json / csv / txt / py / sh`。
 `.mmd`、`.graphml`、`.png` 实测被拒;`.jsonl`、`.tsv`、`.log`、`.ps1` 在别人的失败记录里被点名;
-`.svg` 没有观测样本。运行结果(哪怕只是 json/csv)不该当答案目录交——它在包里作为
-`examples/` 的一部分就够了。题面里"diagram 类产物要配 PNG 预览"不适用于本题。
+`.svg` 没有观测样本。提交包不应携带预制正式答案；官方案例运行时生成的 `/app/output` 是另一层，
+可按题面保留 JSON/CSV/Markdown，并在交付可编辑图时生成真实 PNG/PDF 预览。开发示例与测试只留在源码仓库。
 v1.3.8 + v1.3.9 把这条写进了代码与测试:
 
 - `export_graph.py` 默认只写 `nodes.csv` / `edges.csv` / `evidence.csv` / `graph_report.md`;
@@ -91,8 +96,9 @@ v1.3.8 + v1.3.9 把这条写进了代码与测试:
 
 ## 包与验证的既有事实(不要退化)
 
-- 结构:46 文件 / 1.5 MB / 单文件 ≤ 368 KB / 无软链(上限 50 文件、500 KB、2 MB)。
-- 自检 34 项 + 回归 R1–R18 / 102 项;demo 产物 `status=success`、35 节点 / 34 边、覆盖 1.0、
-  9 条合并决策、4 类冲突、6/6 查询。
+- v1.4.0 结构：17 文件 / 233,311 字节 / 单文件 ≤ 52,942 字节 / 无软链（上限 50 文件、500 KB、2 MB）。
+- v1.4.0 自检 34 项 + 回归 R1–R19 / 114 项；demo 产物 `status=success`、35 节点 / 34 边、覆盖 1.0、
+  9 条合并决策、4 类冲突、6/6 查询。v1.5.0 仅改变说明与构建约束，自检 34/34、R18/R19 12/12，
+  独立 demo 同样成功，但平台 attempt 124396 仍为 `evaluation_error`，没有分数。
 - 样例语料两篇真实 OA:P1 `10.3390/polym18202535`,P2 `10.1038/s41467-026-77052-8`(CC BY-NC-ND 4.0)。
   位置一律 JATS 段落 id,不写 PDF 页码。
