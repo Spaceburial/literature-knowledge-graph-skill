@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.2 — minimal scored-baseline instructions with GitHub link
+
+Returns to the 16-line instruction path that scored 66 in attempt 124253, with only the formal Skill name,
+a one-line public GitHub link, explicit separation of missing/undetermined/runtime failure, and the required
+runtime-preview boundary. The aim is to reduce instruction overhead under the 64-request/900-second budget
+and test the GitHub bonus without reintroducing mandatory helper execution.
+
+- Validation: self-test 34/34; R18/R19 12/12; 17 files, 213,991 bytes. Platform result pending.
+
 ## 1.5.1 — instruction-only controlled version
 
 This version starts from the scored 66 diagnostic-plus-resources attempt (124253), strengthens the actual
@@ -12,7 +21,10 @@ remaining execution-path difference shared by the failing full-workflow packages
 - Strengthens source identity, verbatim evidence, alias alignment, real task queries, exact output-contract
   mapping, honest status, incremental updates and optional runtime previews.
 - Separates material missing/unreadable, genuinely undetermined information, and runtime failure.
-- Validation: self-test 34/34; R18/R19 12/12; 17 files, 218,433 bytes. Platform result pending.
+- Validation: self-test 34/34; R18/R19 12/12; 17 files, 218,433 bytes.
+- Platform results: attempt 124575 ended in `JudgeUnavailable`; unchanged-package retry 124695 completed all
+  cases and scored 61. This is below the 66 diagnostic baseline but within the previously observed scoring
+  variation, so no causal quality claim is made from the five-point difference.
 
 ## 1.5.0 — concise Skill execution path
 
