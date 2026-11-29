@@ -55,17 +55,21 @@ def main():
     args = ap.parse_args()
 
     if not args.case_dir:
-        # Without an explicit case directory prepare_case.py searches /input, ./input and the
-        # current directory, which in the package root means it silently ingests README.md and
-        # SKILL.md as if they were the corpus.
-        sys.stderr.write(
-            "FATAL: --case-dir is required for a full run.\n"
-            "  Example: bash run.sh all --case-dir examples/demo_perovskite/input \\\n"
-            "           --annotations examples/demo_perovskite/annotations.example.json \\\n"
-            "           --work work --out out\n"
-            "  Defaults are /app/work and /app/output (the challenge runtime); elsewhere pass\n"
-            "  --work and --out explicitly.\n")
-        sys.exit(2)
+        # The challenge runtime supplies the case at /input (case.json + task.md) and expects the
+        # deliverable under /app/output; a standalone runner calls this with no arguments at all.
+        # Use /input when it is there, and never fall back to scanning the current directory, which
+        # in the package root would ingest README.md and SKILL.md as if they were the corpus.
+        if os.path.isdir("/input") and os.listdir("/input"):
+            args.case_dir = "/input"
+        else:
+            sys.stderr.write(
+                "FATAL: --case-dir is required when /input is empty.\n"
+                "  Example: bash run.sh all --case-dir examples/demo_perovskite/input \\\n"
+                "           --annotations examples/demo_perovskite/annotations.example.json \\\n"
+                "           --work work --out out\n"
+                "  Defaults are /input, /app/work and /app/output (the challenge runtime); elsewhere\n"
+                "  pass --case-dir, --work and --out explicitly.\n")
+            sys.exit(2)
 
     os.makedirs(args.work, exist_ok=True)
     os.makedirs(args.out, exist_ok=True)

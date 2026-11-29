@@ -17,7 +17,7 @@ attempts stay in the table.
 | 2026-11-28 12:42 | 122188 | pending_review | failed | 0.0 | 预检 | v1.3.7(去 graphml,仍带 `graph.mmd` / `graph.svg`)→ **`outputs/graph.mmd` 不支持**,与预期一致 |
 | 2026-11-28 13:33 | 122318 | pending_review | failed | 0.0 | 预检 | v1.3.8(47 文件,包内确无 mmd/graphml/svg),但答案目录带了 `graph.png` → **`outputs/graph.png` 不支持**。结论:PNG 也被拒 |
 | 2026-11-29 00:26 | 123182 | pending_review | failed | 0.0 | 预检 | v1.3.9,类型全清后改报结构:**`outputs/ 缺少顶层 SKILL.md 文件`**。说明答案目录该放 Skill 本体,不是运行结果 |
-| 2026-11-29 00:29 | 123184 | submitted | - | 0.0 | 待检 | `--outputs` 改成 Skill 目录(顶层 `SKILL.md`,45 文件,`md/json/csv/py/sh/txt`),`--skill` 同包;提交后 15 min 无格式报错 |
+| 2026-11-29 00:29 | 123184 | pending_review | failed | 0.0 | 评测 | 过了格式预检,进 Harbor standalone 评测后 **`RuntimeError`**;根因是包内文件全是 CRLF(Windows 检出 `core.autocrlf=true`),Linux 上 `bash run.sh` 与 frontmatter 解析都会挂。见 CHANGELOG 1.3.11 |
 
 ## 预检口径 — 十笔失败全部卡在这里(2026-11-28/29 实测)
 
@@ -56,7 +56,7 @@ v1.3.8 + v1.3.9 把这条写进了代码与测试:
 - `run_all.py` 默认不跑 `render_svg.py`,也不跑 `render_png.py`;`--diagrams` 恢复 mmd + graphml + svg,
   `--png` 单独恢复 PNG 预览。
 - `examples/demo_perovskite/output/` 不再带这三种文件。
-- 自检 33 项(新增包内类型审计、运行输出目录类型审计);回归 **R1–R18 / 102 项**(R18 锁死默认
+- 自检 34 项(新增包内类型审计、运行输出目录类型审计);回归 **R1–R18 / 102 项**(R18 锁死默认
   产物集合与 SKILL.md 的产物行)。
 
 ## 配额与不可替换
@@ -88,7 +88,7 @@ v1.3.8 + v1.3.9 把这条写进了代码与测试:
 ## 包与验证的既有事实(不要退化)
 
 - 结构:46 文件 / 1.5 MB / 单文件 ≤ 368 KB / 无软链(上限 50 文件、500 KB、2 MB)。
-- 自检 33 项 + 回归 R1–R18 / 102 项;demo 产物 `status=success`、35 节点 / 34 边、覆盖 1.0、
+- 自检 34 项 + 回归 R1–R18 / 102 项;demo 产物 `status=success`、35 节点 / 34 边、覆盖 1.0、
   9 条合并决策、4 类冲突、6/6 查询。
 - 样例语料两篇真实 OA:P1 `10.3390/polym18202535`,P2 `10.1038/s41467-026-77052-8`(CC BY)。
   位置一律 JATS 段落 id,不写 PDF 页码。

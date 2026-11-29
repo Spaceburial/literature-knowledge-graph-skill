@@ -233,6 +233,22 @@ def packaging_tests():
             if ext not in SHIPPED:
                 bad_ext.setdefault(ext or name, []).append(os.path.relpath(os.path.join(base, name), ROOT))
     check("package ships only renderable types (json/csv/md/txt/png + code)", not bad_ext, bad_ext)
+    # A Windows checkout with core.autocrlf=true silently turns every text file into CRLF. The
+    # target is Linux: `bash run.sh` dies on a CRLF shebang and a strict frontmatter reader sees
+    # "---\r" instead of "---". Ship the files the repository actually tracks (LF).
+    crlf = []
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in ("__pycache__", ".git")]
+        for name in files:
+            if not name.endswith((".py", ".sh", ".md")):
+                continue  # csv/json rows may carry CRLF harmlessly; code and markdown may not
+            path = os.path.join(base, name)
+            try:
+                if b"\r\n" in open(path, "rb").read():
+                    crlf.append(os.path.relpath(path, ROOT))
+            except OSError:
+                pass
+    check("no CRLF in scripts and markdown (Linux target)", not crlf, crlf[:6])
     # The documented commands are what a harness copies out of SKILL.md. A renamed script or a
     # `python` that only exists as `python3` on the target image both turn into a failed case.
     skill = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read()

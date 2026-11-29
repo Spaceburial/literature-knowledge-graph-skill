@@ -49,7 +49,7 @@ Requirements: Python 3.9+, standard library only. `matplotlib` is optional and o
 
 ```bash
 cd literature-knowledge-graph
-bash run.sh verify        # 33 self-test + 102 regression checks (R1–R18)
+bash run.sh verify        # 34 self-test + 102 regression checks (R1–R18)
 bash run.sh test          # self-test only
 python3 tests/regression/regression.py   # regression only
 ```

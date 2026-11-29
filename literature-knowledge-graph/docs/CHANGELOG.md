@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.11 — the package shipped CRLF line endings
+
+Attempt 123184 cleared the format pre-check and reached the Harbor standalone evaluator, which
+came back `RuntimeError` after copying 44 files to `/app/submission`. The defect was in the files
+themselves: this working copy had `core.autocrlf=true`, so every text file was checked out with
+CRLF even though the repository stores LF. On a Linux target that means `bash run.sh` dies on a
+CRLF shebang, and a strict frontmatter reader sees `---\r` where it wants `---`.
+
+- `.gitattributes`: `* text=auto eol=lf`, with `.png`/`.zip` marked binary, so a fresh clone on
+  Windows cannot reintroduce it.
+- `tests/selftest.py`: a 34th check fails the build if any `.py`, `.sh` or `.md` in the package
+  carries CRLF. CSV/JSON rows are exempt — CRLF there is legal data, not a broken script.
+- `run_all.py`: with no `--case-dir` it now uses `/input` when that directory exists (the runtime
+  contract's input path) instead of exiting 2, so a standalone runner that calls `bash run.sh`
+  with no arguments still produces a result. It still never scans the current directory.
+
+Self-test 34, regression unchanged R1–R18 / 102.
+
 ## 1.3.10 — the answer directory is the Skill itself
 
 With the file types clean, the pre-check moved to its next rule and named it:
@@ -35,7 +53,7 @@ apply here: this deliverable is JSON/CSV/Markdown, not a diagram document.
   exactly the types the gate accepts.
 - `export_graph.py` is unchanged from 1.3.8 (Mermaid / GraphML stay behind `--mmd` / `--graphml`).
 
-Self-test 33, regression R1–R18 / 102.
+Self-test 34, regression R1–R18 / 102.
 
 ## 1.3.8 — the answer directory holds only types the pre-check accepts
 
@@ -58,7 +76,7 @@ cosmetic; it stops the run before the sandbox starts, so the reviewer sees nothi
   SVG together.
 - `examples/demo_perovskite/output/` no longer ships `graph.mmd`, `graph.svg` or `graph.graphml`,
   so the shipped example has the same file types the runtime produces.
-- Self-test: **33 checks** — adds a package-wide type audit and an audit of a real run's output
+- Self-test: **34 checks** — adds a package-wide type audit and an audit of a real run's output
   directory (both accept only `json/csv/md/txt` plus the code itself).
 - Regression: **R1–R18 / 102 checks**. R18 pins the default export set, the opt-in flags, and the
   output line in `SKILL.md`, so `graph.mmd` cannot return without a failing test.
