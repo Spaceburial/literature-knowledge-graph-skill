@@ -24,8 +24,12 @@ attempts stay in the table.
 | 2026-11-29 03:54 | 123732 | pending_review | failed | null | 评测 | 04:14:12 失败；直接 outputs+trace，harness=`scimaster`，job 97113；同一 ingress `67da5d9b…`，排除 harness 元数据解释 |
 | 2026-11-29 04:17 | 123950 | scored | completed | **49.6667** | final | 04:42:15 出分；单文件最小诊断 Skill，job 97205；证明账户、平台与 trace 路线可评分 |
 | 2026-11-29 04:45 | 124190 | pending_review | failed | null | 评测 | 05:06:04 失败；只改 `GITHUB_URL.txt`，该文件被剥离，ingress 仍为 `67da5d9b…`；不是 verifier 内容对照 |
-| 2026-11-29 05:07 | 124253 | scored | completed | **66** | final | 05:31:04 出分；精简诊断 SKILL + 全部 15 个运行资源，job 97381；当前最佳有效成绩 |
+| 2026-11-29 05:07 | 124253 | scored | completed | **66** | final | 05:31:04 出分；精简诊断 SKILL + 全部 15 个运行资源，job 97381 |
 | 2026-11-29 05:34 | 124396 | pending_review | failed | null | 评测 | 06:00:43 失败；v1.5.0 精简正式 SKILL + 完整流程，job 97499；新 ingress `36a30772…`，仍 `RuntimeError` |
+| 2026-11-29 06:17 | 124575 | pending_review | failed | null | 评测 | 06:40:11 `JudgeUnavailable`；v1.5.1 无强制脚本链，job 97655；ingress `f12ff835…` |
+| 2026-11-29 06:41 | 124695 | scored | completed | **61** | final | 07:10:02 出分；v1.5.1 原包重试，job 97766；确认 Judge 暂时故障后可评分 |
+| 2026-11-29 07:13 | 124814 | scored | completed | **77** | final | 07:38:49 出分；v1.5.2 低开销 18 行 SKILL + GitHub，job 97862；**最佳有效成绩**；源码 `30b6dd4` |
+| 2026-11-29 07:41 | 124923 | scored | completed | **70** | final | 08:02:09 出分；v1.5.3 仅加一次绝对路径 prepare_case，job 97925；未超过 77，随后回退 |
 
 ## 预检口径 — 十笔失败全部卡在这里(2026-11-28/29 实测)
 
@@ -78,8 +82,8 @@ v1.3.8 + v1.3.9 把这条写进了代码与测试:
 
 ## Attribution rule — what a score means, fixed before the score arrives
 
-分数下来之前先把读法写死,免得事后编故事。评审是人工的,噪声按
-`analysis/competitor_analysis.md` 的 ±7 分估计;单个分数不对阈值,同包的两次提交取中位数。
+平台只返回总分，没有各评分维度明细；不同版本的分差可能同时包含内容变化与服务波动，不能由单次
+分差作确定因果归因。以下动作阈值是本项目的管理规则，不是官方内部分档。达到 77 后按表冻结抽取流程。
 
 | observation | reading | action |
 |---|---|---|

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.4 — rollback to the scored 77 instruction set
+
+Restores the exact `SKILL.md` content from source commit `30b6dd4`, which produced the best final platform
+score of 77 in attempt 124814. No new submission is made after this rollback. The 70-point single-normalizer
+experiment remains recorded as attempt 124923, not hidden or described as an improvement.
+
 ## 1.5.3 — single normalizer invocation
 
 Adds exactly one automation step to the scored 77 baseline: call `prepare_case.py` once through the
@@ -7,7 +13,9 @@ platform-guaranteed absolute path `/skills/weekly-skill`, then continue with Age
 It does not invoke the heuristic/build/finalize chain and does not rely on shell-variable persistence. A helper
 failure must be recorded separately and followed by manual continuation rather than a retry loop.
 
-- Validation: self-test 34/34; R18/R19 12/12; 17 files, 214,352 bytes. Platform result pending.
+- Validation: self-test 34/34; R18/R19 12/12; 17 files, 214,352 bytes.
+- Platform result: attempt 124923 completed and scored 70 (final at 2026-11-29T08:02:09Z). The single helper
+  did not improve on 77, so no further script stages were added.
 
 ## 1.5.2 — minimal scored-baseline instructions with GitHub link
 

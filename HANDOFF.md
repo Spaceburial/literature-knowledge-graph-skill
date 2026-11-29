@@ -1,14 +1,14 @@
 # HANDOFF — 文献知识图谱 Skill（Bohrium 产品赛第 10 题）
 
-最后更新：2026-11-29（监测结束；最佳有效成绩 66 分）
-仓库：`D:\projects\lkg-repo`；GitHub `Spaceburial/literature-knowledge-graph-skill`。v1.5.0 源码提交为 `71f28bb`，后续文档提交只更新账本。
+最后更新：2026-11-29（监测结束；最佳有效成绩 77 分）
+仓库：`D:\projects\lkg-repo`；GitHub `Spaceburial/literature-knowledge-graph-skill`。77 分原始源码提交为 `30b6dd4`，当前工作副本已回退到该 `SKILL.md` 内容。
 
 ## 0. 一句话现状
 
-**当前最佳有效结果是 attempt 124253：66 分，2026-11-29 05:31:04 UTC final。**
-该包采用精简诊断 `SKILL.md` 加全部 15 个脚本/资源，不含 `GITHUB_URL.txt`。
-最新完整流程版 v1.5.0（attempt 124396）于 06:00:43 UTC 再次以 standalone `RuntimeError` 失败，
-新 ingress sha 为 `36a30772…`，没有分数。已停止盲改和继续提交；未发论坛帖。
+**当前最佳有效结果是 attempt 124814：77 分，2026-11-29 07:38:49 UTC final。**
+该包为 v1.5.2：18 行低开销 `SKILL.md`、全部脚本/资源和一行有效 `GITHUB_URL.txt`。
+后续 v1.5.3 只增加一次绝对路径 `prepare_case.py` 调用，attempt 124923 得 70 分，未带来增益；
+因此源码已回退到 77 分版本并冻结，不再新增提交。所有 attempt 均有终态，未发论坛帖。
 
 | attempt | 时间 (UTC) | 包 | 结果 | 说明 |
 |---|---|---|---|---|
@@ -22,8 +22,12 @@
 | 123732 | 11-29 03:54 | v1.4.0 direct | **评测失败** | 04:14:12 结束；harness=`scimaster`；同一 ingress；无分数 |
 | 123950 | 11-29 04:17 | 单文件诊断 | **49.6667 分** | 04:42:15 final；证明提交路线可评分 |
 | 124190 | 11-29 04:45 | 仅改 GitHub 文件 | **评测失败** | 05:06:04 结束；ingress 未变，不是有效内容对照 |
-| 124253 | 11-29 05:07 | 诊断 SKILL + 全资源 | **66 分** | 05:31:04 final；当前最佳有效成绩 |
+| 124253 | 11-29 05:07 | 诊断 SKILL + 全资源 | **66 分** | 05:31:04 final |
 | 124396 | 11-29 05:34 | v1.5.0 完整流程 | **评测失败** | 06:00:43 结束；ingress `36a30772…`；无分数 |
+| 124575 | 11-29 06:17 | v1.5.1 无强制脚本链 | **JudgeUnavailable** | 06:40:11 结束；暂时性 Judge 故障 |
+| 124695 | 11-29 06:41 | v1.5.1 原包重试 | **61 分** | 07:10:02 final |
+| 124814 | 11-29 07:13 | v1.5.2 低开销 + GitHub | **77 分** | 07:38:49 final；**最佳**；源码 `30b6dd4` |
+| 124923 | 11-29 07:41 | v1.5.3 单步 normalizer | **70 分** | 08:02:09 final；未超过 77，已回退 |
 
 早期账本（113475/113476/114091…114113）见 `literature-knowledge-graph/docs/ATTEMPTS.md`。
 
@@ -63,40 +67,38 @@ Standalone evaluation failed: RuntimeError
 - 公开日志没有 case 级 traceback；具体触发点、包侧/执行器侧责任仍未确定。后续若继续，
   首先需要官方案例执行日志，或另行设计单一指令对照，不能再宣称已定位。
 
+后续受控提交补充：无强制脚本链的 v1.5.1 在 Judge 恢复后得 61；低开销 v1.5.2 得 **77**；
+仅增加一次 normalizer 的 v1.5.3 得 70。最佳版本已经能够稳定进入评分，本轮不再以旧 RuntimeError
+为由继续修改 77 分流程。
+
 ## 3. 包的状态
 
-### 最佳已评分包（66 分）
+### 最佳已评分包（77 分）
 
-- 路径：`bohrium/submit_skill_resources_diagnostic`；16 个资源文件，无 `GITHUB_URL.txt`。
-- 内容为精简诊断 `SKILL.md` 加全部脚本、schema 和模板；不是完整正式说明版。
-- attempt **124253**，job 97381，2026-11-29 05:31:04 UTC final，score=66；bundle sha
-  `d481ba81e8cde196659cb8d3e31d7f8738b8f49dc8369c5d68885698a446e005`。
+- 路径：`bohrium/submit_skill_v1.5.2`；17 文件 / 213,991 字节；包含一行有效 GitHub 链接。
+- attempt **124814**，job 97862，2026-11-29 07:38:49 UTC final，score=77；bundle sha
+  `e25b187317a35f377cf8ce1bfef721b8c5ccc24b967fd98d93adfdd9ad63d62b`。
+- 对应源码 `30b6dd4`；zip：`bohrium/literature-knowledge-graph-skill-v1.5.2.zip`。
 
-### 当前 GitHub 完整流程源码（v1.5.0，平台失败）
+### 当前源码状态
 
-- 路径：`bohrium/submit_skill_v1.5.0`；17 文件 / 220,840 字节 / 无软链；全 UTF-8/LF。
-  zip 73,998 字节，sha256 `a848373a8f20ab82ffd0061dcc3b117a7ef72a917ff166b570d53f0bf6458b97`。
-- 自检 **34/34**；R18/R19 **12/12**；独立 demo 为 `status=success`、35 节点 / 34 边、
-  6/6 查询、覆盖 1.0。
-- GitHub 源码提交 `71f28bb`；attempt **124396**，job 97499，standalone `RuntimeError`，
-  ingress `36a3077243446bab6933ffa16505bcb7b7699adee16b4278b5df167883a842c8`，**没有平台分数**。
-- 本地通过不能替代平台结果；GitHub 完整版与 66 分诊断包必须明确区分。
+- `literature-knowledge-graph/SKILL.md` 已恢复为上述 77 分内容，无强制 helper/script 调用。
+- 自检 **34/34**、R18/R19 **12/12**；17 个资源文件仍完整保留。
+- v1.5.3 单步 normalizer 得 70，不作为当前版本；其记录保留用于防止重复试验。
 
 ## 4. 路径与命令
 
 ```
-D:\projects\lkg-repo                         仓库（GitHub main/HEAD 7db70d9，远端已一致）
-  literature-knowledge-graph\                Skill 源 + 开发测试/demo/docs
+D:\projects\lkg-repo                         仓库（最终 main 哈希以 git ls-remote 为准）
+  literature-knowledge-graph\                Skill 源 + 开发测试/demo/docs；当前为 77 分内容
   build_submission.py                       运行包 allowlist + UTF-8/LF/大小/frontmatter 检查
   build_zip.py                              zip 显式写 0755/0644
-  bohrium\submit_skill_v1.4.0\              本次候选 outputs（17 文件）
-  bohrium\literature-knowledge-graph-skill-v1.4.0.zip
-  bohrium\official_package_demo\            独立包实测产物（不是提交内容）
+  bohrium\submit_skill_v1.5.2\              最佳 77 分 outputs（17 文件）
+  bohrium\literature-knowledge-graph-skill-v1.5.2.zip
+  bohrium\trace_v1.5.2.raw_messages.jsonl   77 分提交所用脱敏 conversation-record
+  bohrium\playground-arm-v1.5.2-direct.zip  124814 实际上传 bundle
+  bohrium\monitoring_summary.json           最终结果汇总
   bohrium\submit_skill\                     旧 v1.3.11，勿用于新提交
-  bohrium\trace.jsonl                       旧 Hermes 会话轨迹，不能代表本次修改
-  bohrium\trace_v1.4.0.raw_messages.jsonl   当前可见上下文的脱敏 conversation-record 片段
-  bohrium\playground-arm-v1.4.0-native.zip  实际补传到 123526 的 bundle
-  bohrium\submit_123526_receipt.json        提交与首次 queued 状态回执
   challenge\                                官方题面
 D:\projects\clitest\node_modules\.bin\playground   CLI 0.1.58
 ```
@@ -115,13 +117,13 @@ python tests/regression/regression.py
 
 ```bash
 cd /d/projects/lkg-repo
-python build_submission.py literature-knowledge-graph bohrium/submit_skill_v1.4.0
-python build_zip.py bohrium/submit_skill_v1.4.0 bohrium/literature-knowledge-graph-skill-v1.4.0.zip
+python build_submission.py literature-knowledge-graph bohrium/submit_skill_v1.5.4
+python build_zip.py bohrium/submit_skill_v1.5.4 bohrium/literature-knowledge-graph-skill-v1.5.4.zip
 ```
 
-若后续提交，`--outputs` 指向 `D:/projects/lkg-repo/bohrium/submit_skill_v1.4.0`。
-`--trace` 必须使用本次修改的真实会话轨迹；不要拿旧 `bohrium/trace.jsonl` 冒充本版工作记录。
-用户当前指示：**先修改，不发讨论区帖子**。
+当前不再提交。若以后获得新的优化依据，`--outputs` 必须指向当时重新构建并验证的新包；
+`--trace` 使用对应工作的真实会话轨迹，不要拿旧 `bohrium/trace.jsonl` 冒充本版工作记录。
+用户本轮授权自主修改与提交；未授权事项仍按普通权限边界处理，本轮未发讨论区帖子。
 
 ## 5. 本机环境坑（都是踩过的）
 
@@ -145,12 +147,11 @@ python build_zip.py bohrium/submit_skill_v1.4.0 bohrium/literature-knowledge-gra
 
 ## 7. 下一步（按顺序）
 
-1. **停止继续提交。** 所有当前 attempt 已有终态；最佳有效成绩为 124253 的 66 分。
-2. 保留 `bohrium/monitoring_summary.json`、`docs/ATTEMPTS.md` 和本文件作为最终证据；不得把 124396
-   写成 0 分或已完成评分，它是 `evaluation_error`，score=null。
-3. 若以后继续优化，先取得官方 case 级 traceback/执行日志，或在用户明确同意后做单一指令对照；
-   不再无依据地整包重写。
-4. 用户此前要求先不发帖；本轮没有发布论坛内容。
+1. **停止继续提交。** 所有当前 attempt 已有终态；最佳有效成绩为 124814 的 **77 分**。
+2. 当前 `SKILL.md` 已回退到该 77 分内容；后续 124923 的 70 分单步 normalizer 不作为当前版本。
+3. 保留 `bohrium/monitoring_summary.json`、`docs/ATTEMPTS.md` 和本文件作为最终证据；失败项保持
+   score=null，不能写成 0 分或正常评分。
+4. 本轮没有发布论坛内容。若未来重开优化，应先有新的评分维度或 case 级证据，避免重复已试变体。
 
 ## 8. 复评帖草稿（**暂缓，用户明确要求先不发帖**）
 
