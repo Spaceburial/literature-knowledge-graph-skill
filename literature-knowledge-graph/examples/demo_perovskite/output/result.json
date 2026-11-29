@@ -7076,9 +7076,9 @@
  },
  "extraction_mode": "agent",
  "runtime": {
-  "prepare_seconds": 0.102,
-  "build_seconds": 0.034,
-  "finalize_seconds": 0.031
+  "prepare_seconds": 0.063,
+  "build_seconds": 0.029,
+  "finalize_seconds": 0.027
  },
  "budget": {
   "max_paragraphs": null,

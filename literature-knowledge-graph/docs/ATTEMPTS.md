@@ -15,8 +15,9 @@ attempts stay in the table.
 | 2026-11-27 01:14 | 114109 | pending_review | failed | 0.0 | 预检 | `graph.graphml`;v1.3.5,`sha256 f9d53d84…` |
 | 2026-11-27 01:21 | 114113 | pending_review | failed | 0.0 | 预检 | `graph.graphml`;v1.3.6,`sha256 a86fec8f…`。该包同时带 `graph.mmd`,预检只点名一个类型 |
 | 2026-11-28 12:42 | 122188 | submitted | - | 0.0 | queued | v1.3.7(去 graphml,仍带 `graph.mmd` / `graph.svg`);截至本文仍无 `execLog`。按下面的口径预期在 `.mmd` 上被拒,**不要复制这个包** |
+| 2026-11-28 13:33 | 122318 | pending_review | failed | 0.0 | 预检 | v1.3.8(47 文件,包内确无 mmd/graphml/svg),但答案目录带了 `graph.png` → **`outputs/graph.png` 不支持**。结论:PNG 也被拒,答案目录只能 `json/csv/md/txt` |
 
-## 预检口径 — 七笔失败全部卡在这里(2026-11-28 实测)
+## 预检口径 — 八笔失败全部卡在这里(2026-11-28/29 实测)
 
 `GET /api/challenges/product-arena-10-760d1a0b` 的 `scoring` 字段:
 
@@ -33,7 +34,7 @@ attempts stay in the table.
 > `outputs/graph.mmd` 属于不支持的文件类型（unsupported Skill resource: graph.mmd）；
 > `results/graph.mmd` 属于不支持的文件类型（unsupported Skill resource: graph.mmd）。
 
-从七条 `execLog` 反推出来的三条规则:
+从八条 `execLog` 反推出来的三条规则:
 
 - **扫的是 `outputs/`,不是 `skills/`。** 113476 包里 `skills/…/output/graph.graphml` 确实存在却
   没被点名,而 `outputs/` 与 `results/` 被同时点名——后者是前者的镜像。
@@ -41,13 +42,15 @@ attempts stay in the table.
   一种被拒的类型,就多浪费一轮 1.5–3 h。
 - **被拒就什么都看不到。** 预检失败不进沙箱,评审拿不到任何产物与轨迹,分数没有意义。
 
-答案目录因此只放 `json / csv / md / txt / png`(契约本身点名要求 PNG 预览)。`.mmd`、
-`.graphml`、`.jsonl`、`.tsv`、`.log`、`.ps1` 一律不进 `outputs/`;`.svg` 没有观测样本,按不安全
-处理。v1.3.8 把这条写进了代码与测试:
+答案目录因此**只放文本**:`json / csv / md / txt`。`.mmd`、`.graphml`、`.png` 已实测被拒(122318),
+`.jsonl`、`.tsv`、`.log`、`.ps1` 在别人的失败记录里被点名,`.svg` 没有观测样本,一律不进 `outputs/`。
+题面里"diagram 类产物要配 PNG 预览"不适用于本题:交付物是 JSON/CSV/Markdown,不是图文档。
+v1.3.8 + v1.3.9 把这条写进了代码与测试:
 
 - `export_graph.py` 默认只写 `nodes.csv` / `edges.csv` / `evidence.csv` / `graph_report.md`;
   `--mmd` / `--graphml` 才写图格式。
-- `run_all.py` 默认不跑 `render_svg.py`;`--diagrams` 一次性恢复 mmd + graphml + svg。
+- `run_all.py` 默认不跑 `render_svg.py`,也不跑 `render_png.py`;`--diagrams` 恢复 mmd + graphml + svg,
+  `--png` 单独恢复 PNG 预览。
 - `examples/demo_perovskite/output/` 不再带这三种文件。
 - 自检 33 项(新增包内类型审计、运行输出目录类型审计);回归 **R1–R18 / 102 项**(R18 锁死默认
   产物集合与 SKILL.md 的产物行)。
@@ -80,7 +83,7 @@ attempts stay in the table.
 
 ## 包与验证的既有事实(不要退化)
 
-- 结构:49 文件 / 1.4 MB / 单文件 ≤ 366 KB / 无软链(上限 50 文件、500 KB、2 MB)。
+- 结构:46 文件 / 1.5 MB / 单文件 ≤ 368 KB / 无软链(上限 50 文件、500 KB、2 MB)。
 - 自检 33 项 + 回归 R1–R18 / 102 项;demo 产物 `status=success`、35 节点 / 34 边、覆盖 1.0、
   9 条合并决策、4 类冲突、6/6 查询。
 - 样例语料两篇真实 OA:P1 `10.3390/polym18202535`,P2 `10.1038/s41467-026-77052-8`(CC BY)。

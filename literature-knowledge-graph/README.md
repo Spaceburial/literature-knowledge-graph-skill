@@ -55,7 +55,7 @@ Command 1 writes `out/result.json` (the graded deliverable: `status`, `summary`,
 `evidence_index`, `uncertainty`, `validation`) plus `nodes.csv`, `edges.csv`, `evidence.csv` and
 `graph_report.md` (and `graph.json`). Mermaid, GraphML and SVG are **opt-in local forms**: add
 `--diagrams` to `run.sh all` (or `--mmd` / `--graphml` to `export_graph.py`) and send them to a
-work directory. The submission pre-check accepts only `json/csv/md/txt/png` in an answer
+work directory. The submission pre-check accepts only `json/csv/md/txt` in an answer
 directory and fails the attempt on a `.mmd` or `.graphml` before anything is scored. The
 single-query form prints the answer; a whole query file stays in `queries_result.json`, the
 source of truth (`-v` prints every answer).

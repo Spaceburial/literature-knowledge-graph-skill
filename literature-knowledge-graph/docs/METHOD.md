@@ -49,7 +49,7 @@ only look alike**.
    ambiguous. `metric_compare` lists values per source/paragraph and explicitly refuses to
    aggregate across conditions.
 
-6. **Export/finalise.** CSV + Markdown report into the answer directory (only `json/csv/md/txt/png`
+6. **Export/finalise.** CSV + Markdown report into the answer directory (only `json/csv/md/txt`
    are accepted there; Mermaid/GraphML/SVG are opt-in local forms behind `--diagrams`); `result.json`
    for grading, with a documented alias table mapping each declared `output_contract` field onto the
    canonical block, plus `validation.checks` and an honest status.

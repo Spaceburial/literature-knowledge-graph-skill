@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.9 — PNG is refused too
+
+Attempt 122318 was rejected by the same pre-check, this time naming the file added as a "real
+rendered preview":
+
+> 【未进入沙箱评测 · 格式不匹配（不扣次数）】提交格式不匹配（预检未通过）：
+> `outputs/graph.png` 属于不支持的文件类型（unsupported Skill resource: graph.png）；
+> `results/graph.png` 属于不支持的文件类型（unsupported Skill resource: graph.png）。
+
+So the answer directory is text only: **json / csv / md / txt**. PNG joins `.mmd`, `.graphml` and
+`.svg` on the refused list (`.svg` inferred, never observed directly). The task's line about
+"Editable Office/slide/diagram outputs should also have real rendered PDF/PNG previews" does not
+apply here: this deliverable is JSON/CSV/Markdown, not a diagram document.
+
+- `run_all.py` runs `render_png.py` only with `--png` or `--diagrams`; a default run writes json,
+  csv and md and nothing else.
+- `examples/demo_perovskite/output/`: the shipped `graph.png` is gone, so the example carries
+  exactly the types the gate accepts.
+- `export_graph.py` is unchanged from 1.3.8 (Mermaid / GraphML stay behind `--mmd` / `--graphml`).
+
+Self-test 33, regression R1–R18 / 102.
+
 ## 1.3.8 — the answer directory holds only types the pre-check accepts
 
 Every attempt of this package so far came back `exec=failed`, and none of them were scored. The
@@ -22,7 +44,7 @@ cosmetic; it stops the run before the sandbox starts, so the reviewer sees nothi
 - `examples/demo_perovskite/output/` no longer ships `graph.mmd`, `graph.svg` or `graph.graphml`,
   so the shipped example has the same file types the runtime produces.
 - Self-test: **33 checks** — adds a package-wide type audit and an audit of a real run's output
-  directory (both accept only `json/csv/md/txt/png` plus the code itself).
+  directory (both accept only `json/csv/md/txt` plus the code itself).
 - Regression: **R1–R18 / 102 checks**. R18 pins the default export set, the opt-in flags, and the
   output line in `SKILL.md`, so `graph.mmd` cannot return without a failing test.
 - `run.sh` resolves `$HERE` with `pwd -W` under MSYS/MinGW. Before this, a Windows git-bash run

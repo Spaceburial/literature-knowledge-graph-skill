@@ -16,12 +16,12 @@ Given a case directory with papers and a task, it writes:
 | `/app/work/graph.json` | validated graph: ids, verified evidence, merge log, conflict log, uncertainty |
 | `/app/work/queries_result.json` | ≥3 executed queries with evidence |
 | `/app/output/result.json` | deliverable: `case_id` + all `output_contract` fields + status/uncertainty |
-| `/app/output/graph.{json,png}`, `nodes.csv`, `edges.csv`, `evidence.csv`, `graph_report.md` | exports, rendered preview (PNG) and readable report |
+| `/app/output/graph.json`, `nodes.csv`, `edges.csv`, `evidence.csv`, `graph_report.md` | exports and readable report |
 
-The answer directory holds only `json`, `csv`, `md`, `txt`, `png`. Mermaid, SVG and GraphML are
-*optional local* forms: `--diagrams` (or `--mmd` / `--graphml` on `export_graph.py`) writes them
-into the work directory, never into `/app/output` — the submission pre-check rejects those types
-before anything is scored.
+The answer directory holds only `json`, `csv`, `md`, `txt`. Mermaid, SVG, GraphML **and PNG** are
+*optional local* forms: `--diagrams` (or `--mmd` / `--graphml` on `export_graph.py`) and `--png`
+write them into a work directory, never into `/app/output` — the submission pre-check rejects those
+types before anything is scored (observed: `.mmd`, `.graphml`, `.png`).
 
 All commands below use `$SKILL_DIR` = the directory that contains this `SKILL.md`
 (the evaluator installs it at `/skills/weekly-skill`). Set it once per shell:
