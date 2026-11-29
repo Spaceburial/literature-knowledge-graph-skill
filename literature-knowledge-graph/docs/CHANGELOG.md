@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6.0 — documentation-only completeness test
+
+Keeps `SKILL.md` byte-identical to the scored 77 version (SHA-256
+`90ef32867c0aff67b0550eb658894728906d6549a86d7642dce328feb0630c8a`) and adds one reusable reference,
+`references/usage.md`. The reference supplies trigger boundaries, dependencies, Agent and optional local
+invocation, input/output explanations, status definitions, failure categories, maintenance information, and a
+clearly synthetic minimal example. It is not required reading during official case execution.
+
+- The builder now includes this reference explicitly; no examples, prepared answers, tests or formal outputs
+  are added to the runtime package.
+- Validation: self-test 34/34; R18/R19 12/12; 18 files, 220,966 bytes; source, scored-77 package and v1.6.0
+  `SKILL.md` hashes all match. Platform result pending.
+
 ## 1.5.4 — rollback to the scored 77 instruction set
 
 Restores the exact `SKILL.md` content from source commit `30b6dd4`, which produced the best final platform

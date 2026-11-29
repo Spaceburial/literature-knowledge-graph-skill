@@ -10,8 +10,9 @@ MAX_FILES = 50
 MAX_FILE_BYTES = 500 * 1024
 MAX_TOTAL_BYTES = 2 * 1024 * 1024
 ALLOWED_SUFFIXES = {".md", ".json", ".csv", ".txt", ".py", ".sh"}
-FIXED = ("SKILL.md", "run.sh", "GITHUB_URL.txt", "schema/graph.schema.json",
-         "templates/annotations.template.json", "templates/extraction_prompt.md")
+FIXED = ("SKILL.md", "run.sh", "GITHUB_URL.txt", "references/usage.md",
+         "schema/graph.schema.json", "templates/annotations.template.json",
+         "templates/extraction_prompt.md")
 RUNTIME_SCRIPTS = (
     "add_paper.py", "build_graph.py", "export_graph.py", "finalize.py",
     "heuristic_extract.py", "prepare_case.py", "query_graph.py", "render_png.py",
