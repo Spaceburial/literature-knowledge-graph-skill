@@ -20,6 +20,7 @@ attempts stay in the table.
 | 2026-11-29 00:29 | 123184 | pending_review | failed | 0.0 | 评测 | 过了格式预检,进 Harbor standalone 评测后 **`RuntimeError`**;包内文件全是 CRLF。见 CHANGELOG 1.3.11 |
 | 2026-11-29 01:07 | 123234 | pending_review | failed | 0.0 | 评测 | v1.3.11 LF 包仍 `RuntimeError`;当前 API ingress sha `8d72bf81…`,files=44 |
 | 2026-11-29 01:33 | 123256 | pending_review | failed | 0.0 | 评测 | 02:00:31 更新,同一 `RuntimeError`;当前 API 与 123234 **sha 完全相同**,故不是有效的内容对照 |
+| 2026-11-29 03:28 | 123526 | submitted | evaluating | 0.0 | received | v1.4.0 最小运行包;首次 raw-messages bundle 缺 `native_trace/` 被拒,改用同一脱敏 JSONL 的 `--trace` 入口后补传同一 attempt 成功;job 96932,bundle sha `26e150ff…`;首次 queued(584),随后 evaluating,尚无结果 |
 
 ## 预检口径 — 十笔失败全部卡在这里(2026-11-28/29 实测)
 

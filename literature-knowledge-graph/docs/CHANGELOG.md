@@ -3,7 +3,9 @@
 ## 1.4.0 — official resource layout and runtime-only submission
 
 This version follows the explicit runtime contract rather than inferring verifier behavior from the
-opaque standalone `RuntimeError`. It has not yet been submitted or scored.
+opaque standalone `RuntimeError`. It was submitted as attempt 123526; the first status check showed
+`queued` (queue position 584), and a subsequent check showed `evaluating`. No evaluation result or
+score is claimed yet.
 
 - `prepare_case.py` reads `environment/resources.yaml`, resolves bundled paths beside the manifest,
   rejects absolute/parent-escaping paths, keeps primary/secondary source ids and JATS paragraph ids,
