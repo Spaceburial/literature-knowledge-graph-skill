@@ -14,10 +14,12 @@ attempts stay in the table.
 | 2026-11-27 01:05 | 114103 | pending_review | failed | 0.0 | 预检 | `graph.graphml`;v1.3.3,`sha256 73fde0cf…` |
 | 2026-11-27 01:14 | 114109 | pending_review | failed | 0.0 | 预检 | `graph.graphml`;v1.3.5,`sha256 f9d53d84…` |
 | 2026-11-27 01:21 | 114113 | pending_review | failed | 0.0 | 预检 | `graph.graphml`;v1.3.6,`sha256 a86fec8f…`。该包同时带 `graph.mmd`,预检只点名一个类型 |
-| 2026-11-28 12:42 | 122188 | submitted | - | 0.0 | queued | v1.3.7(去 graphml,仍带 `graph.mmd` / `graph.svg`);截至本文仍无 `execLog`。按下面的口径预期在 `.mmd` 上被拒,**不要复制这个包** |
-| 2026-11-28 13:33 | 122318 | pending_review | failed | 0.0 | 预检 | v1.3.8(47 文件,包内确无 mmd/graphml/svg),但答案目录带了 `graph.png` → **`outputs/graph.png` 不支持**。结论:PNG 也被拒,答案目录只能 `json/csv/md/txt` |
+| 2026-11-28 12:42 | 122188 | pending_review | failed | 0.0 | 预检 | v1.3.7(去 graphml,仍带 `graph.mmd` / `graph.svg`)→ **`outputs/graph.mmd` 不支持**,与预期一致 |
+| 2026-11-28 13:33 | 122318 | pending_review | failed | 0.0 | 预检 | v1.3.8(47 文件,包内确无 mmd/graphml/svg),但答案目录带了 `graph.png` → **`outputs/graph.png` 不支持**。结论:PNG 也被拒 |
+| 2026-11-29 00:26 | 123182 | pending_review | failed | 0.0 | 预检 | v1.3.9,类型全清后改报结构:**`outputs/ 缺少顶层 SKILL.md 文件`**。说明答案目录该放 Skill 本体,不是运行结果 |
+| 2026-11-29 00:29 | 123184 | submitted | - | 0.0 | 待检 | `--outputs` 改成 Skill 目录(顶层 `SKILL.md`,45 文件,`md/json/csv/py/sh/txt`),`--skill` 同包;提交后 15 min 无格式报错 |
 
-## 预检口径 — 八笔失败全部卡在这里(2026-11-28/29 实测)
+## 预检口径 — 十笔失败全部卡在这里(2026-11-28/29 实测)
 
 `GET /api/challenges/product-arena-10-760d1a0b` 的 `scoring` 字段:
 
@@ -42,9 +44,11 @@ attempts stay in the table.
   一种被拒的类型,就多浪费一轮 1.5–3 h。
 - **被拒就什么都看不到。** 预检失败不进沙箱,评审拿不到任何产物与轨迹,分数没有意义。
 
-答案目录因此**只放文本**:`json / csv / md / txt`。`.mmd`、`.graphml`、`.png` 已实测被拒(122318),
-`.jsonl`、`.tsv`、`.log`、`.ps1` 在别人的失败记录里被点名,`.svg` 没有观测样本,一律不进 `outputs/`。
-题面里"diagram 类产物要配 PNG 预览"不适用于本题:交付物是 JSON/CSV/Markdown,不是图文档。
+答案目录要交的是 **Skill 本体**:顶层必须有 `SKILL.md`,连同 `scripts/`、`docs/`、`schema/` 等
+(`--outputs` 指到 Skill 目录本身)。文件类型限文本与代码:`md / json / csv / txt / py / sh`。
+`.mmd`、`.graphml`、`.png` 实测被拒;`.jsonl`、`.tsv`、`.log`、`.ps1` 在别人的失败记录里被点名;
+`.svg` 没有观测样本。运行结果(哪怕只是 json/csv)不该当答案目录交——它在包里作为
+`examples/` 的一部分就够了。题面里"diagram 类产物要配 PNG 预览"不适用于本题。
 v1.3.8 + v1.3.9 把这条写进了代码与测试:
 
 - `export_graph.py` 默认只写 `nodes.csv` / `edges.csv` / `evidence.csv` / `graph_report.md`;

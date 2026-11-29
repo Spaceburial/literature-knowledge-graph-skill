@@ -1,0 +1,44 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: self-test (33 checks)
+        working-directory: literature-knowledge-graph
+        run: python tests/selftest.py
+
+      - name: regression (R1-R18 / 102 checks)
+        working-directory: literature-knowledge-graph
+        run: python tests/regression/regression.py
+
+      - name: end-to-end on the worked example
+        working-directory: literature-knowledge-graph
+        run: |
+          bash run.sh all \
+            --case-dir examples/demo_perovskite/input \
+            --annotations examples/demo_perovskite/annotations.example.json \
+            --queries examples/demo_perovskite/queries.example.json \
+            --work "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/out"
+          python - "$RUNNER_TEMP/out/result.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert r["status"] == "success", r["status"]
+          assert r["validation"]["evidence_coverage"] == 1.0
+          assert len(r["entities"]) >= 30 and len(r["relations"]) >= 30
+          print("ok", len(r["entities"]), len(r["relations"]), r["validation"]["evidence_coverage"])
+          PY

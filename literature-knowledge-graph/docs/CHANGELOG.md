@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.10 — the answer directory is the Skill itself
+
+With the file types clean, the pre-check moved to its next rule and named it:
+
+> 【未进入沙箱评测 · 格式不匹配（不扣次数）】提交格式不匹配（预检未通过）：
+> `outputs/` 缺少顶层 SKILL.md 文件；`results/` 缺少顶层 SKILL.md 文件。
+
+The task text said it from the start — *"Put the Skill under /app/submission/SKILL.md"* — and every
+earlier attempt was handing in a run result instead. `--outputs` now points at the Skill directory
+(top-level `SKILL.md`, with `scripts/`, `docs/`, `schema/`, `examples/`); the demo output stays
+inside `examples/`, where it belongs.
+
+Recorded in `docs/ATTEMPTS.md`: answer directory = Skill tree, file types `md/json/csv/txt/py/sh`,
+and no run artifacts at the top level. No runtime change — `run.sh all` behaves as in 1.3.9.
+
 ## 1.3.9 — PNG is refused too
 
 Attempt 122318 was rejected by the same pre-check, this time naming the file added as a "real
