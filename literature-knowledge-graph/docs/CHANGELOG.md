@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.1 — instruction-only controlled version
+
+This version starts from the scored 66 diagnostic-plus-resources attempt (124253), strengthens the actual
+extraction/query/output rules, and removes every mandatory shell or helper-script invocation. It tests the
+remaining execution-path difference shared by the failing full-workflow packages.
+
+- Preserves all runtime scripts/resources and the valid one-line `GITHUB_URL.txt`.
+- Explicitly treats organizer cases, no-Skill comparisons and whiteboards as platform-owned controls; no
+  baseline, formal answer or pre-generated case result is sought or submitted.
+- Strengthens source identity, verbatim evidence, alias alignment, real task queries, exact output-contract
+  mapping, honest status, incremental updates and optional runtime previews.
+- Separates material missing/unreadable, genuinely undetermined information, and runtime failure.
+- Validation: self-test 34/34; R18/R19 12/12; 17 files, 218,433 bytes. Platform result pending.
+
 ## 1.5.0 — concise Skill execution path
 
 Controlled platform diagnostics established that the account, trace and `scimaster` submission route can
