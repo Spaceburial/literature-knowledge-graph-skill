@@ -28,6 +28,7 @@
 | 124695 | 11-29 06:41 | v1.5.1 原包重试 | **61 分** | 07:10:02 final |
 | 124814 | 11-29 07:13 | v1.5.2 低开销 + GitHub | **77 分** | 07:38:49 final；**最佳**；源码 `30b6dd4` |
 | 124923 | 11-29 07:41 | v1.5.3 单步 normalizer | **70 分** | 08:02:09 final；未超过 77，已回退 |
+| 125182 | 11-29 08:32 | v1.6.0 仅新增 usage 参考 | **60.3333 分** | 08:53:52 final；主 SKILL 未变；参考文件随后移出运行包 |
 
 早期账本（113475/113476/114091…114113）见 `literature-knowledge-graph/docs/ATTEMPTS.md`。
 
@@ -85,6 +86,8 @@ Standalone evaluation failed: RuntimeError
 - `literature-knowledge-graph/SKILL.md` 已恢复为上述 77 分内容，无强制 helper/script 调用。
 - 自检 **34/34**、R18/R19 **12/12**；17 个资源文件仍完整保留。
 - v1.5.3 单步 normalizer 得 70，不作为当前版本；其记录保留用于防止重复试验。
+- v1.6.0 参考文档包得 60.3333；`references/usage.md` 仅保留在 GitHub，v1.6.1 构建器已恢复为
+  17 文件，且内部文件内容/权限与 77 分包完全一致。
 
 ## 4. 路径与命令
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.1 — restore the exact 17-file scored package
+
+Restores the runtime builder to the 17-file set used by attempt 124814 (77 points). `references/usage.md`
+remains available in the public source repository for human readers but is excluded from official runtime
+packages after the 60.3333-point documentation experiment. No duplicate submission is made after verifying
+that all 17 rebuilt file paths, payloads and Unix modes match the scored 77 package. Archive-level SHA-256
+values differ only because `build_zip.py` embeds the versioned root directory name; internal members match.
+
 ## 1.6.0 — documentation-only completeness test
 
 Keeps `SKILL.md` byte-identical to the scored 77 version (SHA-256
@@ -11,7 +19,10 @@ clearly synthetic minimal example. It is not required reading during official ca
 - The builder now includes this reference explicitly; no examples, prepared answers, tests or formal outputs
   are added to the runtime package.
 - Validation: self-test 34/34; R18/R19 12/12; 18 files, 220,966 bytes; source, scored-77 package and v1.6.0
-  `SKILL.md` hashes all match. Platform result pending.
+  `SKILL.md` hashes all match.
+- Platform result: attempt 125182 completed and scored 60.3333 (final at 2026-11-29T08:53:52Z). The added
+  reference produced no measured gain; the total score alone cannot distinguish run variation from optional
+  reference reading. The reference is therefore removed from subsequent runtime packages.
 
 ## 1.5.4 — rollback to the scored 77 instruction set
 
